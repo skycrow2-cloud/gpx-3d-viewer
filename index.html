@@ -1125,7 +1125,7 @@
 
     <div class="panel-footer">
       <p class="attribution" data-i18n="attribution">Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line">v1.5.12 · © A.Legat</p>
+      <p class="version-line">v1.5.13 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
@@ -5074,13 +5074,27 @@ function refreshDynamicTexts(){
     if (own === OSM_BUILTIN) return OSM_BUILTIN_CLIENT_ID;
     return own || sharedId() || OSM_BUILTIN_CLIENT_ID;   // personnel > partagé avec The-GPX-Box > intégré
   };
+  /* pour une nouvelle connexion : l'ID partagé de The-GPX-Box n'est pas repris (son application OSM
+     n'a pas forcément l'URI de redirection de GPX 3D → « URI de redirection non valide ») */
+  const osmLoginClientId = () => {
+    const own = lsGet(K_ID);
+    if (own && own !== OSM_BUILTIN) return own;
+    return OSM_BUILTIN_CLIENT_ID || sharedId();
+  };
   const osmToken = () => lsGet(K_TOK) || (!lsGet(K_ID) && sharedId() ? (lsGet('gpxbox.osm.token') || '') : '');
   function clearToken(){
     lsSet(K_TOK, null);
     if (!lsGet(K_ID)) lsSet('gpxbox.osm.token', null); // jeton partagé avec The-GPX-Box
   }
-  // une seule adresse à déclarer sur OSM, que la page soit ouverte en …/ ou en …/index.html
-  const osmRedirectUri = () => location.origin + location.pathname.replace(/index\.html$/, '');
+  /* une seule adresse à déclarer sur OSM, quelle que soit la forme de l'adresse ouverte
+     (…/, …/index.html, majuscules saisies ou corrigées par le clavier de l'iPhone…) :
+     sur le site publié, l'URI déclarée de l'ID intégré est toujours renvoyée telle quelle */
+  const OSM_SITE_REDIRECT = 'https://skycrow2-cloud.github.io/gpx-3d-viewer/';
+  const osmRedirectUri = () => {
+    const path = location.pathname.replace(/index\.html$/i, '');
+    if (location.origin === 'https://skycrow2-cloud.github.io' && /^\/gpx-3d-viewer(\/|$)/i.test(path)) return OSM_SITE_REDIRECT;
+    return location.origin + path;
+  };
   function b64url(bytes){
     let s = ''; bytes = new Uint8Array(bytes);
     for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
@@ -5573,10 +5587,10 @@ function refreshDynamicTexts(){
      de l'application installée) : la trace chargée est gardée le temps de l'aller-retour vers OSM */
   const K_RET = 'gpx3d.osm.retour';
   function osmLogin(){
-    const cid = osmClientId();
+    const cid = osmLoginClientId();
     if (!cid || !osmCanAuth()){ osmRender(); return; }
     const verifier = randStr(48), stateStr = randStr(16);
-    osmPending = { verifier, state: stateStr };
+    osmPending = { verifier, state: stateStr, cid };
     lsSet(K_PKCE, JSON.stringify(osmPending));
     crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(hash => {
       const url = OSM_WEB + '/oauth2/authorize?' + new URLSearchParams({
@@ -5610,13 +5624,13 @@ function refreshDynamicTexts(){
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         grant_type: 'authorization_code', code: d.code, redirect_uri: osmRedirectUri(),
-        client_id: osmClientId(), code_verifier: pending.verifier
+        client_id: pending.cid || osmClientId(), code_verifier: pending.verifier
       }).toString()
     }).then(r => r.json().then(j => {
       if (!r.ok || !j.access_token) throw new Error(j.error_description || j.error || ('HTTP ' + r.status));
       return j;
     })).then(j => {
-      if (!lsGet(K_ID)) lsSet(K_ID, osmClientId()); // l'ID partagé devient celui de GPX 3D
+      if (!lsGet(K_ID)) lsSet(K_ID, pending.cid || osmClientId()); // l'ID de connexion devient celui de GPX 3D
       lsSet(K_TOK, j.access_token);
       osmStatus('');
       osmRender();
