@@ -853,6 +853,9 @@
     html .maplibregl-ctrl-bottom-left{ left:auto !important; right:42px !important; bottom:calc(var(--panel-h, 0px) + 18px) !important; }
     html #coord-box{ left:10px; bottom:calc(var(--panel-h, 0px) + 14px); }
     html #topo-opacity{ left:10px; bottom:calc(var(--panel-h, 0px) + 22px + var(--ctl)); }
+    /* bande météo déployée : elle occupe toute la ligne du haut ; le nom de la trace passe sur la ligne de l'assiette
+       (sinon l'anti-chevauchement repoussait la bande au milieu de la carte) */
+    html body:has(#weather-bar:not([hidden]):not(.collapsed)) #track-title-badge{ top:calc(18px + var(--ctl)); }
   }
   /* bouton Google Street View (contrôle de carte) */
   .maplibregl-ctrl-group button.sv-map-btn{ display:flex; align-items:center; justify-content:center; color:var(--accent); }
@@ -1125,7 +1128,7 @@
 
     <div class="panel-footer">
       <p class="attribution" data-i18n="attribution">Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line">v1.5.14 · © A.Legat</p>
+      <p class="version-line">v1.5.15 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
