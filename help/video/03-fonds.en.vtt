@@ -1,17 +1,17 @@
 WEBVTT
 
 1
-00:00:03.587 --> 00:00:07.918
+00:00:01.532 --> 00:00:05.851
 The basemap menu gathers the basemap, the overlays and the opacity.
 
 2
-00:00:08.900 --> 00:00:15.053
+00:00:06.837 --> 00:00:13.048
 At start-up the map is shown alone and opaque. Tick Aerial photo to slide it underneath.
 
 3
-00:00:15.207 --> 00:00:20.304
+00:00:13.145 --> 00:00:18.404
 The slider then sets the map over the photo: here eighty percent, then thirty.
 
 4
-00:00:23.504 --> 00:00:28.067
+00:00:21.309 --> 00:00:25.790
 The vertical bar tilts the view: the terrain appears, with its hillshading.
