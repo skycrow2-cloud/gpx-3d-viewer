@@ -1125,7 +1125,7 @@
 
     <div class="panel-footer">
       <p class="attribution" data-i18n="attribution">Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line">v1.5.13 · © A.Legat</p>
+      <p class="version-line">v1.5.14 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
@@ -5059,14 +5059,16 @@ function refreshDynamicTexts(){
      sa propre application ; chaque utilisateur se connecte quand même avec son propre compte.
      Une autre configuration reste possible : « Autre configuration (ID client) » enregistre un ID personnel,
      prioritaire (clé K_ID) ; la valeur 'integre' y force le retour à cet ID. */
-  const OSM_BUILTIN_CLIENT_ID = 'J1EtVexl83yjdoASy4jgx7WLygYfarQru6iD89fct7k';
+  const OSM_BUILTIN_CLIENT_ID = 'Z_rL-f0tHSUj8TBDrmQ6EcEGQf9R8itTK8KASxhsDRw';
+  /* ancien ID intégré (application OSM supprimée) : traité comme l'ID intégré actuel */
+  const OSM_OLD_BUILTIN_IDS = ['J1EtVexl83yjdoASy4jgx7WLygYfarQru6iD89fct7k'];
   const OSM_BUILTIN = 'integre';
   const panel = document.getElementById('osmPanel');
   const btnOsm = document.getElementById('btnOsm');
   if (!panel || !btnOsm) return;
   let osmPending = null, osmUser = null;
 
-  const lsGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+  const lsGet = k => { try { const v = localStorage.getItem(k); return /\.osm\.clientId$/.test(k) && OSM_OLD_BUILTIN_IDS.includes(v) ? OSM_BUILTIN : v; } catch(e){ return null; } };
   const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} };
   const sharedId = () => { const v = lsGet('gpxbox.osm.clientId') || ''; return v === 'integre' ? '' : v; };   // 'integre' : marqueur de The-GPX-Box
   const osmClientId = () => {
