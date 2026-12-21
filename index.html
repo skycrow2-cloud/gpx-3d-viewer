@@ -708,7 +708,15 @@
   #nav-far .nav-far-btns{ display:flex; flex-direction:column; gap:8px; }
   .nav-status{ margin:0; font-size:12px; line-height:1.45; color:var(--text-muted); font-variant-numeric:tabular-nums; }
   .nav-status b{ color:var(--accent); font-weight:600; }
-  #btn-nav.active{ background:#e5484d; border-color:#e5484d; }
+  /* suivi GPS : bouton de l'en-tête (rouge pendant le guidage), fenêtre des alertes au lancement */
+  .hdr-btn[hidden]{ display:none !important; }
+  #btn-nav.active{ background:#e5484d; border-color:#e5484d; color:#fff; box-shadow:0 0 0 3px rgba(229,72,77,.3); }
+  .nav-alerts{ display:grid; grid-template-columns:1fr 1fr; gap:0 12px; text-align:left; }
+  .nav-alerts .checkbox-row{ white-space:normal; }
+  .ts-sub{ font-size:12px; color:var(--text-muted); font-weight:600; margin-top:2px; }
+  #nav-ask .overlay-box{ width:380px; max-width:calc(100vw - 24px); }
+  #nav-ask .nav-ask-title{ font-weight:700; color:var(--accent); font-size:14px; margin-bottom:10px; }
+  #nav-ask .nav-ask-save{ margin:8px 0 12px; text-align:left; }
 
   /* --------------------------------------------------- préchargement */
   .overlay{
@@ -817,7 +825,7 @@
   /* tablette, téléphone, fenêtre étroite : un seul bouton « Outils » (menu déroulant) au lieu des 5 boutons de l'en-tête */
   @media (pointer: coarse), (max-width: 760px), (max-width: 1024px) and (orientation: portrait){
     #btnTools{ display:flex; }
-    .hdr-actions > .hdr-btn:not(#btnTools){ display:none; }
+    .hdr-actions > .hdr-btn:not(#btnTools):not(#btn-nav){ display:none; }   /* le suivi GPS reste à portée de doigt */
   }
   /* téléphone en paysage : avec le seul bouton « Outils », le titre retrouve sa place */
   @media (max-height: 500px) and (orientation: landscape) and (pointer: coarse), (max-height: 500px) and (orientation: landscape) and (max-width: 760px){
@@ -1045,6 +1053,7 @@
         <p class="tagline" data-i18n="tagline">Vivez vos traces</p>
       </div>
       <div class="hdr-actions">
+        <button class="hdr-btn" id="btn-nav" type="button" data-i18n-title="navStart" title="Suivre cette trace sur le terrain (GPS)" aria-label="Suivre cette trace sur le terrain (GPS)" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8z"/></svg></button>
         <button class="hdr-btn" id="btnToMaker" type="button" data-i18n-title="toMaker" title="Ouvrir dans The-GPX-Box (créer / modifier un tracé)" aria-label="Ouvrir dans The-GPX-Box"><img class="btn-ico maker-ico" src="data:image/png;base64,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" alt="" aria-hidden="true" draggable="false"></button>
         <button class="hdr-btn" id="btnOsm" type="button" data-i18n-title="osm" title="Traces GPS OpenStreetMap" aria-label="Traces GPS OpenStreetMap"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5H6a4 4 0 0 1-.6-7.95A6 6 0 0 1 17 9.2a4.6 4.6 0 0 1 1 9.1"/><path d="M10 21v-6.5M7.8 16.6 10 14.4l2.2 2.2"/><path d="M14.5 13v6.6M12.3 17.4l2.2 2.2 2.2-2.2"/></svg></button>
         <button class="hdr-btn" id="btnTrackStyle" type="button" data-i18n-title="trackStyle" title="Style de la trace" aria-label="Style de la trace"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -1080,6 +1089,13 @@
         <span data-i18n="ts.float">Icônes flottantes</span>
         <button class="btn" id="float-on" type="button" data-i18n="ts.yes">Oui</button>
         <button class="btn" id="float-off" type="button" data-i18n="ts.no">Non</button>
+      </div>
+      <div class="ts-sub" data-i18n="alerts.title">Alertes du suivi GPS</div>
+      <div class="nav-alerts" id="ts-alerts"></div>
+      <div class="ts-row theme-switch">
+        <span data-i18n="alerts.ask">Proposer au lancement</span>
+        <button class="btn" id="nav-ask-on" type="button" data-i18n="ts.yes">Oui</button>
+        <button class="btn" id="nav-ask-off" type="button" data-i18n="ts.no">Non</button>
       </div>
     </div>
 
@@ -1133,17 +1149,12 @@
     </div>
 
     <div class="panel-section" id="nav-section" hidden>
-      <button class="btn btn-primary" id="btn-nav" type="button" style="width:100%;">Suivre cette trace sur le terrain (GPS)</button>
-      <label class="checkbox-row">
-        <input type="checkbox" id="nav-voice" checked>
-        <span data-i18n="nav.voice">Annonces vocales et vibrations</span>
-      </label>
       <p class="nav-status" id="nav-status" hidden></p>
     </div>
 
     <div class="panel-footer">
       <p class="attribution" data-i18n="attribution">Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line">v1.5.19 · © A.Legat</p>
+      <p class="version-line">v1.5.20 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
@@ -1421,7 +1432,7 @@
 
         <h3>Suivre la trace sur le terrain (GPS)</h3>
         <ul>
-          <li>Bouton <b>Suivre cette trace sur le terrain</b> (sous la lecture) : la carte se centre sur votre position réelle (1:2500, orientée dans le sens de marche si « Cap » est coché) ; la partie déjà parcourue est colorée. La lecture animée arrête le guidage.</li>
+          <li>Bouton <b>Suivi GPS</b> (flèche, en haut du panneau, visible dès qu'une trace est chargée ; rouge pendant le guidage, un nouvel appui l'arrête). Au lancement, une fenêtre propose les <b>alertes</b> : annonces vocales, vibrations, sortie de la trace, virages, sens inverse, arrivée. Leur réglage par défaut, et le choix de proposer ou non cette fenêtre, se fixent dans <b>Options</b> (engrenage). Le guidage : la carte se centre sur votre position réelle (1:2500, orientée dans le sens de marche si « Cap » est coché) ; la partie déjà parcourue est colorée. La lecture animée arrête le guidage.</li>
           <li><b>Changements de direction majeurs</b> : tout virage d'au moins 45° (cap mesuré sur 30 m avant et après) est montré dans la pastille en haut de la carte par une flèche et la distance seulement (pas de texte) ; types : légèrement (45–70°), tourner (70–110°), virage serré (110–150°), demi-tour (≥ 150°). Annonce vocale vers 80 m puis « Maintenant » à l'approche, avec vibration (case <b>Annonces vocales et vibrations</b>).</li>
           <li><b>Hors trace</b> : la tolérance s'adapte à la qualité du signal : 15 m + 1,5 × la précision annoncée par le GPS, entre 25 et 120 m (GPS ±8 m → 27 m ; ±40 m → 75 m). La sortie est confirmée après deux relevés (au moins 3 s) ou immédiatement au-delà de deux fois la tolérance ; le retour est validé sous 70 % de la tolérance. La pastille passe au rouge : flèche vers le point le plus proche de la trace (relative à l'écran) et distance.</li>
           <li><b>Départ éloigné</b> : tant que la trace n'est pas rejointe, la flèche pointe vers le point de départ, sans alerte hors trace. Si le départ est à plus de 500 m, une fenêtre propose d'y aller avec une application de navigation (Android : choix de l'application) ou Google Maps.</li>
@@ -1441,7 +1452,7 @@
           <li>La navigation est limitée à la vue générale de la trace agrandie ×4, pour éviter de charger des tuiles inutiles.</li>
           <li><b>Panneau</b> : la poignée verticale à son bord droit le redimensionne (largeur mémorisée). Sur écran étroit (760 px ou moins, sauf téléphone en paysage) ou tablette en portrait, il passe sous la carte.</li>
           <li><b>Menu Outils</b> (bouton à trois traits, en haut du panneau) : sur tablette, téléphone ou fenêtre étroite, il regroupe les boutons de l'en-tête — The-GPX-Box, options, traces OpenStreetMap, langue et aide.</li>
-          <li><b>Options</b> (bouton engrenage en haut du panneau) : <b>couleur</b> de la trace (<b>Auto</b> l'adapte au fond de carte), <b>épaisseur</b>, <b>langue</b> (Français / English), <b>thème</b> <b>Foncé</b>, <b>Gris</b> ou <b>Clair</b> de l'interface, et <b>icônes flottantes</b> (déplaçables ou fixes). Ces choix sont mémorisés.</li>
+          <li><b>Options</b> (bouton engrenage en haut du panneau) : <b>couleur</b> de la trace (<b>Auto</b> l'adapte au fond de carte), <b>épaisseur</b>, <b>langue</b> (Français / English), <b>thème</b> <b>Foncé</b>, <b>Gris</b> ou <b>Clair</b> de l'interface, <b>icônes flottantes</b> (déplaçables ou fixes) et <b>alertes du suivi GPS</b> par défaut (avec « Proposer au lancement » Oui / Non). Ces choix sont mémorisés.</li>
         </ul>
 
         <h3>Lieu et météo</h3>
@@ -1586,7 +1597,7 @@
 
         <h3>Following the track in the field (GPS)</h3>
         <ul>
-          <li><b>Follow this track in the field</b> button (below playback): the map centres on your real position (1:2500, rotated to your walking direction if “Heading” is ticked); the part already covered is coloured. Animated playback stops the guidance.</li>
+          <li><b>GPS guidance</b> button (arrow, at the top of the panel, shown once a track is loaded; red during guidance, press again to stop). At start, a window offers the <b>alerts</b>: voice prompts, vibrations, leaving the track, turns, wrong direction, arrival. Their default setting, and whether this window is shown, are set in <b>Options</b> (gear). Guidance: the map centres on your real position (1:2500, rotated to your walking direction if “Heading” is ticked); the part already covered is coloured. Animated playback stops the guidance.</li>
           <li><b>Major direction changes</b>: any turn of at least 45° (heading measured over 30 m before and after) is shown in the badge at the top of the map by an arrow and the distance only (no text); types: bear (45–70°), turn (70–110°), sharp (110–150°), U-turn (≥ 150°). Spoken prompt at about 80 m, then “Now” when close, with vibration (<b>Voice prompts and vibrations</b> box).</li>
           <li><b>Off track</b>: the tolerance follows the signal quality: 15 m + 1.5 × the accuracy reported by the GPS, between 25 and 120 m (GPS ±8 m → 27 m; ±40 m → 75 m). Leaving is confirmed after two fixes (at least 3 s) or at once beyond twice the tolerance; returning is accepted below 70 % of the tolerance. The badge turns red: arrow towards the nearest point of the track (relative to the screen) and distance.</li>
           <li><b>Distant start</b>: until the track is reached, the arrow points to the start, with no off-track alert. If the start is more than 500 m away, a window offers to get there with a navigation app (Android: choice of app) or Google Maps.</li>
@@ -1606,7 +1617,7 @@
           <li>Navigation is limited to the track overview enlarged ×4, to avoid loading useless tiles.</li>
           <li><b>Panel</b>: the vertical handle on its right edge resizes it (width remembered). On narrow screens (760 px or less, except a phone in landscape) or a tablet in portrait, it moves below the map.</li>
           <li><b>Tools menu</b> (three-line button at the top of the panel): on a tablet, a phone or a narrow window, it gathers the header buttons — The-GPX-Box, options, OpenStreetMap tracks, language and help.</li>
-          <li><b>Options</b> (gear button at the top of the panel): track <b>colour</b> (<b>Auto</b> adapts it to the basemap), <b>width</b>, <b>language</b> (Français / English), <b>Dark</b>, <b>Grey</b> or <b>Light</b> interface <b>theme</b>, and <b>floating icons</b> (movable or fixed). These choices are remembered.</li>
+          <li><b>Options</b> (gear button at the top of the panel): track <b>colour</b> (<b>Auto</b> adapts it to the basemap), <b>width</b>, <b>language</b> (Français / English), <b>Dark</b>, <b>Grey</b> or <b>Light</b> interface <b>theme</b>, <b>floating icons</b> (movable or fixed) and default <b>GPS guidance alerts</b> (with “Ask at start” Yes / No). These choices are remembered.</li>
         </ul>
 
         <h3>Place and weather</h3>
@@ -1666,6 +1677,20 @@
         <button class="btn btn-primary" id="nav-far-app" type="button" data-i18n="nav.farApp">Itinéraire avec une application de navigation</button>
         <button class="btn btn-secondary" id="nav-far-gmaps" type="button" data-i18n="nav.farGmaps">Itinéraire dans Google Maps</button>
         <button class="btn btn-secondary" id="nav-far-close" type="button" data-i18n="nav.farClose">Continuer sans</button>
+      </div>
+    </div>
+  </div>
+  <div class="overlay" id="nav-ask" hidden>
+    <div class="overlay-box" role="dialog" aria-modal="true" aria-labelledby="nav-ask-title">
+      <p class="nav-ask-title" id="nav-ask-title" data-i18n="alerts.askTitle">Alertes pendant le suivi GPS</p>
+      <div class="nav-alerts" id="nav-ask-list"></div>
+      <label class="checkbox-row nav-ask-save">
+        <input type="checkbox" id="nav-ask-save">
+        <span data-i18n="alerts.save">Garder comme réglage par défaut</span>
+      </label>
+      <div class="nav-far-btns">
+        <button class="btn btn-primary" id="nav-ask-go" type="button" data-i18n="alerts.go">Démarrer le suivi</button>
+        <button class="btn btn-secondary" id="nav-ask-cancel" type="button" data-i18n="alerts.cancel">Annuler</button>
       </div>
     </div>
   </div>
@@ -1877,7 +1902,11 @@ const I18N = {
     'pos.cur': "Position : {i} / {n} — {d} / {km} km",
     preload: "Préchargement des tuiles de photos aériennes sur l'ensemble du trajet… ({done} / {total})",
     'nav.start': "Suivre cette trace sur le terrain (GPS)", 'nav.stop': "Arrêter le suivi GPS",
-    'nav.voice': "Annonces vocales et vibrations",
+    'title.navStart': "Suivre cette trace sur le terrain (GPS)", 'title.navStop': "Arrêter le suivi GPS",
+    'alerts.title': "Alertes du suivi GPS", 'alerts.ask': "Proposer au lancement", 'alerts.askTitle': "Alertes pendant le suivi GPS",
+    'alerts.save': "Garder comme réglage par défaut", 'alerts.go': "Démarrer le suivi", 'alerts.cancel': "Annuler",
+    'alerts.voice': "Annonces vocales", 'alerts.vibrate': "Vibrations", 'alerts.off': "Sortie de la trace",
+    'alerts.turns': "Virages", 'alerts.reverse': "Sens inverse", 'alerts.arrival': "Arrivée",
     'nav.wait': "Recherche du signal GPS…", 'nav.noGeo': "Géolocalisation indisponible ou refusée.",
     'nav.lost': "Signal GPS perdu", 'nav.poor': "Signal GPS faible (±{acc} m) : écart non évalué",
     'nav.on': "Sur la trace", 'nav.off': "Hors trace", 'nav.offSay': "Vous quittez la trace", 'nav.backSay': "Retour sur la trace",
@@ -1994,7 +2023,11 @@ const I18N = {
     'pos.full': "Full track: {n} / {n} — {km} km",
     'pos.cur': "Position: {i} / {n} — {d} / {km} km",
     'nav.start': "Follow this track in the field (GPS)", 'nav.stop': "Stop GPS guidance",
-    'nav.voice': "Voice prompts and vibrations",
+    'title.navStart': "Follow this track in the field (GPS)", 'title.navStop': "Stop GPS guidance",
+    'alerts.title': "GPS guidance alerts", 'alerts.ask': "Ask at start", 'alerts.askTitle': "Alerts during GPS guidance",
+    'alerts.save': "Keep as default setting", 'alerts.go': "Start guidance", 'alerts.cancel': "Cancel",
+    'alerts.voice': "Voice prompts", 'alerts.vibrate': "Vibrations", 'alerts.off': "Leaving the track",
+    'alerts.turns': "Turns", 'alerts.reverse': "Wrong direction", 'alerts.arrival': "Arrival",
     'nav.wait': "Waiting for GPS signal…", 'nav.noGeo': "Geolocation unavailable or denied.",
     'nav.lost': "GPS signal lost", 'nav.poor': "Weak GPS signal (±{acc} m): deviation not assessed",
     'nav.on': "On track", 'nav.off': "Off track", 'nav.offSay': "You are leaving the track", 'nav.backSay': "Back on track",
@@ -3784,7 +3817,7 @@ async function selectTrack(index){
   el.statsSection.hidden = false;
   el.profileSection.hidden = false;
   el.playbackSection.hidden = false;
-  document.getElementById('nav-section').hidden = false;
+  document.getElementById('btn-nav').hidden = false;
 
   updateStats(track);
   populateModeSelect(track);
@@ -4460,7 +4493,6 @@ const NAV_START_FAR_M = 500;    // départ à plus de 500 m (et trace pas encore
 var navEl = {
   section: document.getElementById('nav-section'),
   btn: document.getElementById('btn-nav'),
-  voice: document.getElementById('nav-voice'),
   status: document.getElementById('nav-status'),
 };
 var nav = {
@@ -4563,9 +4595,33 @@ function navMatch(track, lat, lon){
   return m;
 }
 
-function navSay(text, vibration){
-  if (!navEl.voice.checked) return;
-  try { if (vibration && navigator.vibrate) navigator.vibrate(vibration); } catch(e){}
+/* alertes du guidage : réglage par défaut (Options, mémorisé) et choix du guidage en cours (fenêtre au lancement).
+   Tout est coché par défaut, comme l'ancienne case « Annonces vocales et vibrations ». */
+const NAV_ALERTS_KEY = 'gpx3d.nav.alerts', NAV_ASK_KEY = 'gpx3d.nav.ask';
+const NAV_ALERT_IDS = ['voice', 'vibrate', 'off', 'turns', 'reverse', 'arrival'];
+const navAlertsDef = {};
+NAV_ALERT_IDS.forEach(k => { navAlertsDef[k] = true; });
+try { const o = JSON.parse(localStorage.getItem(NAV_ALERTS_KEY) || 'null'); if (o) NAV_ALERT_IDS.forEach(k => { if (typeof o[k] === 'boolean') navAlertsDef[k] = o[k]; }); } catch(e){}
+const navAlerts = Object.assign({}, navAlertsDef);   // guidage en cours
+let navAsk = true;
+try { navAsk = localStorage.getItem(NAV_ASK_KEY) !== '0'; } catch(e){}
+function navSaveAlerts(){ try { localStorage.setItem(NAV_ALERTS_KEY, JSON.stringify(navAlertsDef)); } catch(e){} }
+/* liste de cases (une par alerte) ; prefix distingue les deux listes (Options / fenêtre de lancement) */
+function navBuildAlertList(box, prefix, onChange){
+  box.textContent = '';
+  NAV_ALERT_IDS.forEach(k => {
+    const lab = document.createElement('label'); lab.className = 'checkbox-row';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = prefix + k; cb.dataset.alert = k;
+    const sp = document.createElement('span'); sp.dataset.i18n = 'alerts.' + k; sp.textContent = tx('alerts.' + k);
+    cb.addEventListener('change', () => onChange(k, cb.checked));
+    lab.append(cb, sp); box.appendChild(lab);
+  });
+}
+function navFillAlertList(box, values){ box.querySelectorAll('input[data-alert]').forEach(cb => { cb.checked = !!values[cb.dataset.alert]; }); }
+function navSay(text, vibration, kind){
+  if (kind && !navAlerts[kind]) return;
+  try { if (navAlerts.vibrate && vibration && navigator.vibrate) navigator.vibrate(vibration); } catch(e){}
+  if (!navAlerts.voice) return;
   try {
     if (window.GpxSuiteAndroid && window.GpxSuiteAndroid.speak){ window.GpxSuiteAndroid.speak(text, LANG); return; }
     if (window.speechSynthesis){
@@ -4575,7 +4631,7 @@ function navSay(text, vibration){
     }
   } catch(e){}
 }
-function navOnce(key, text, vibration){ if (nav.said[key]) return; nav.said[key] = true; navSay(text, vibration); }
+function navOnce(key, text, vibration, kind){ if (nav.said[key]) return; nav.said[key] = true; navSay(text, vibration, kind); }
 
 function navKeepAwake(on){
   try { if (window.GpxSuiteAndroid && window.GpxSuiteAndroid.keepScreenOn) window.GpxSuiteAndroid.keepScreenOn(on); } catch(e){}
@@ -4650,12 +4706,12 @@ function navOnFix(pos){
         nav.offCount++;
         if (m.dist > 2 * nav.tol || (nav.offCount >= 2 && now - nav.offSince >= 3000)){
           nav.off = true;
-          navSay(tx('nav.offSay'), [300, 150, 300]);
+          navSay(tx('nav.offSay'), [300, 150, 300], 'off');
         }
       } else nav.offCount = 0;
     } else if (m.dist < 0.7 * nav.tol){
       nav.off = false; nav.offCount = 0; nav.refAlong = null;
-      navSay(tx('nav.backSay'), [120]);
+      navSay(tx('nav.backSay'), [120], 'off');
     }
   }
 
@@ -4665,7 +4721,7 @@ function navOnFix(pos){
     const dv = m.along - nav.refAlong;
     if (Math.abs(dv) > 20){
       const rev = dv < 0;
-      if (rev && !nav.reverse) navSay(tx('nav.reverse'), [200, 100, 200]);
+      if (rev && !nav.reverse) navSay(tx('nav.reverse'), [200, 100, 200], 'reverse');
       nav.reverse = rev; nav.refAlong = m.along;
     }
   }
@@ -4673,12 +4729,12 @@ function navOnFix(pos){
   // annonces des virages et de l'arrivée
   const total = track.distancesM[track.points.length - 1];
   if (!nav.off && !nav.reverse && !nav.poor && !nav.approach){
-    if (total - m.along < 25 && !nav.arrived){ nav.arrived = true; navSay(tx('nav.arrived'), [100, 80, 100, 80, 100]); fireworks(); }
+    if (total - m.along < 25 && !nav.arrived){ nav.arrived = true; navSay(tx('nav.arrived'), [100, 80, 100, 80, 100], 'arrival'); if (navAlerts.arrival) fireworks(); }
     const t = nav.turns.find(t => t.distM > m.along + 3);
     if (t){
       const toGo = t.distM - m.along, v = (c.speed != null && c.speed > 0) ? c.speed : 1.3;
-      if (toGo <= Math.max(18, v * 4)) navOnce('now' + t.idx, tx('nav.now') + ', ' + navTurnText(t).toLowerCase(), [200]);
-      else if (toGo <= Math.max(80, v * 15) && toGo > Math.max(40, v * 7)) navOnce('pre' + t.idx, tx('nav.sayIn', { d: navFmtDist(toGo), what: navTurnText(t).toLowerCase() }), [80]);
+      if (toGo <= Math.max(18, v * 4)) navOnce('now' + t.idx, tx('nav.now') + ', ' + navTurnText(t).toLowerCase(), [200], 'turns');
+      else if (toGo <= Math.max(80, v * 15) && toGo > Math.max(40, v * 7)) navOnce('pre' + t.idx, tx('nav.sayIn', { d: navFmtDist(toGo), what: navTurnText(t).toLowerCase() }), [80], 'turns');
     }
   }
 
@@ -4729,12 +4785,16 @@ map.on('zoomend', e => { if (nav.on && e.originalEvent) nav.zoom = map.getZoom()
 
 function navRender(){
   const b = el.trackTitleBadge;
-  navEl.btn.textContent = tx(nav.on ? 'nav.stop' : 'nav.start');
+  const title = tx('title.' + (nav.on ? 'navStop' : 'navStart'));
+  navEl.btn.dataset.i18nTitle = nav.on ? 'navStop' : 'navStart';
+  navEl.btn.title = title; navEl.btn.setAttribute('aria-label', title);
   navEl.btn.classList.toggle('active', nav.on);
+  navEl.btn.setAttribute('aria-pressed', nav.on ? 'true' : 'false');
   if (!nav.on){
     b.classList.remove('nav', 'off', 'warn');
     if (state.track) b.textContent = trackName(state.track);
     navEl.status.hidden = !nav.error;
+    navEl.section.hidden = navEl.status.hidden;
     if (nav.error) navEl.status.textContent = tx('nav.noGeo');
     return;
   }
@@ -4775,8 +4835,50 @@ function navRender(){
       done: navFmtDist(nav.along), total: navFmtDist(total), left: navFmtDist(Math.max(0, total - nav.along)),
     }) + ' · ' + tx(nav.approach ? 'nav.toStart' : nav.off ? 'nav.off' : 'nav.on');
   }
+  navEl.section.hidden = navEl.status.hidden;
 }
-navEl.btn.addEventListener('click', () => { if (nav.on) navStop(); else navStart(); });
+/* lancement : fenêtre de choix des alertes (si « Proposer au lancement »), sinon réglage par défaut */
+const navAskEl = {
+  box: document.getElementById('nav-ask'), list: document.getElementById('nav-ask-list'),
+  save: document.getElementById('nav-ask-save'), go: document.getElementById('nav-ask-go'),
+  cancel: document.getElementById('nav-ask-cancel'),
+};
+const navAskChoice = {};
+navBuildAlertList(navAskEl.list, 'nav-ask-', (k, v) => { navAskChoice[k] = v; });
+function navAskHide(){ navAskEl.box.hidden = true; }
+function navAskShow(){
+  Object.assign(navAskChoice, navAlertsDef);
+  navFillAlertList(navAskEl.list, navAskChoice);
+  navAskEl.save.checked = false;
+  navAskEl.box.hidden = false;
+  navAskEl.go.focus();
+}
+navAskEl.go.addEventListener('click', () => {
+  Object.assign(navAlerts, navAskChoice);
+  if (navAskEl.save.checked){ Object.assign(navAlertsDef, navAskChoice); navSaveAlerts(); navSyncOptions(); }
+  navAskHide();
+  navStart();
+});
+navAskEl.cancel.addEventListener('click', navAskHide);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !navAskEl.box.hidden) navAskHide(); });
+/* Options (engrenage) : alertes par défaut, appliquées aussi au guidage en cours ; « Proposer au lancement » Oui / Non */
+const navOptList = document.getElementById('ts-alerts');
+const navAskOn = document.getElementById('nav-ask-on'), navAskOff = document.getElementById('nav-ask-off');
+navBuildAlertList(navOptList, 'ts-alert-', (k, v) => { navAlertsDef[k] = v; navAlerts[k] = v; navSaveAlerts(); });
+function navSyncOptions(){
+  navFillAlertList(navOptList, navAlertsDef);
+  navAskOn.classList.toggle('active', navAsk); navAskOff.classList.toggle('active', !navAsk);
+}
+function navSetAsk(v){ navAsk = v; try { if (v) localStorage.removeItem(NAV_ASK_KEY); else localStorage.setItem(NAV_ASK_KEY, '0'); } catch(e){} navSyncOptions(); }
+navAskOn.addEventListener('click', () => navSetAsk(true));
+navAskOff.addEventListener('click', () => navSetAsk(false));
+navSyncOptions();
+navEl.btn.addEventListener('click', () => {
+  if (nav.on) return navStop();
+  if (!state.track) return;
+  if (navAsk) navAskShow();
+  else { Object.assign(navAlerts, navAlertsDef); navStart(); }
+});
 map.on('rotate', () => { if (nav.on && nav.fix) navRender(); });   // flèches relatives à l'écran
 
 /* départ éloigné : itinéraire jusqu'au premier point par une autre application.

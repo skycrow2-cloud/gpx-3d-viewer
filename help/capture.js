@@ -190,6 +190,11 @@ async function shot(page, name, opts = {}){
 /* commandes passées directement au DOM : pendant une lecture animée (ou un chargement de
    tuiles sur un runner sans carte graphique), la page n'est jamais « stable » et les clics,
    cases et curseurs de Playwright finissent par expirer. */
+/* lance le guidage GPS : bouton de l'en-tête, puis « Démarrer le suivi » dans la fenêtre des alertes */
+async function startNav(page){
+  await jsClick(page, '#btn-nav');
+  await jsClick(page, '#nav-ask:not([hidden]) #nav-ask-go');
+}
 async function jsClick(page, sel){
   await page.evaluate(s => { const e = document.querySelector(s); if (e) e.click(); }, sel);
   await sleep(300);
@@ -413,7 +418,7 @@ async function guidanceImages(browser, base){
   });
   const page = await open(ctx, base);
   await loadDemo(page, GPX_NAV);
-  await jsClick(page, '#btn-nav');
+  await startNav(page);
   await page.waitForSelector('#nav-far:not([hidden])', { timeout: 20000 }).catch(() => {});
   await sleep(900);
   await shot(page, '20-guidage-depart', { jpeg: true });
@@ -730,7 +735,7 @@ async function videos(browser, base){
     },
     prepare: async (page, ctx) => {
       await loadDemo(page, GPX_NAV);
-      await jsClick(page, '#btn-nav');
+      await startNav(page);
       await sleep(3000);
     },
     act: async (page, ctx, mark) => {
