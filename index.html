@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.12.0/maplibre-gl.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.12.0/maplibre-gl.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"></script>
-<script>try{var t=localStorage.getItem('gpx3d-theme');if(t==='light'||t==='grey')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<script>try{var t=localStorage.getItem('gpx3d-theme');if(t==='light'||t==='grey')document.documentElement.setAttribute('data-theme',t);var a=localStorage.getItem('gpx3d-accent');if(/^#[0-9a-f]{6}$/i.test(a||''))document.documentElement.style.setProperty('--accent',a);}catch(e){}</script>
 <style>
   :root{
     --ctl:40px;   /* taille unique des pastilles rondes de la carte (zoom, boussole, Street View, fonds, météo, coordonnées, opacité, assiette), sur tous les écrans */
@@ -25,7 +25,7 @@
     --text:#eeeae1;
     --text-muted:#8b93a1;
     --accent:#e8a33d;       /* balise de sentier — trace / altitude */
-    --accent-soft: rgba(232,163,61,.16);
+    --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
     --accent-2:#49b6c4;     /* eau / vitesse */
     --accent-2-soft: rgba(73,182,196,.16);
     --danger:#d9695f;
@@ -36,7 +36,7 @@
     /* fenêtres (aide, OSM, fonds de carte, préchargement) : même translucidité que The-GPX-Box */
     --window-bg: rgba(20,25,34,.6);
     --window-blur: blur(14px) saturate(1.2);
-    --glass-border: rgba(232,163,61,.35);
+    --glass-border: color-mix(in srgb, var(--accent) 35%, transparent);
     --glass-shadow: 0 4px 14px rgba(0,0,0,.45);
     --radius:8px;
     --chart-bg:#1b222a; --chart-grid:#33404b; --chart-frame:#2a323c; --chart-text:#8b93a1;
@@ -142,10 +142,10 @@
   /* menu du clic droit sur la carte (comme The-GPX-Box) */
   #map-ctx-menu{ display:none; position:absolute; z-index:20; min-width:200px; padding:6px; border-radius:8px;
     background:var(--glass-strong); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-    border:1px solid rgba(232,163,61,.35); box-shadow:0 6px 20px rgba(0,0,0,.5); }
+    border:1px solid color-mix(in srgb, var(--accent) 35%, transparent); box-shadow:0 6px 20px rgba(0,0,0,.5); }
   #map-ctx-menu.open{ display:block; }
   #map-ctx-menu .ctx-item{ display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:5px; font-size:12.5px; color:var(--text); cursor:pointer; user-select:none; }
-  #map-ctx-menu .ctx-item:hover{ background:rgba(232,163,61,.15); }
+  #map-ctx-menu .ctx-item:hover{ background:color-mix(in srgb, var(--accent) 15%, transparent); }
   #map-ctx-menu .ctx-item.disabled{ opacity:.45; cursor:not-allowed; }
   #map-ctx-menu input{ width:15px; height:15px; accent-color:var(--accent); margin:0; cursor:inherit; }
   /* bulle de survol de la trace */
@@ -376,8 +376,8 @@
   }
   .zoom-btn + .zoom-btn{ border-top:1px solid var(--zoom-sep); }
   .zoom-btn svg{ width:18px; height:18px; }
-  .zoom-btn:hover{ background:rgba(232,163,61,.18); }
-  .zoom-btn:active{ background:rgba(232,163,61,.3); }
+  .zoom-btn:hover{ background:color-mix(in srgb, var(--accent) 18%, transparent); }
+  .zoom-btn:active{ background:color-mix(in srgb, var(--accent) 30%, transparent); }
   .maplibregl-ctrl-group{
     background:var(--glass) !important;
     -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
@@ -386,7 +386,7 @@
     box-shadow:var(--glass-shadow) !important;
   }
   .maplibregl-ctrl-group button{ width:calc(var(--ctl) - 2px); height:calc(var(--ctl) - 2px); } /* + bordure 1 px = --ctl, aligné sur les autres pastilles */
-  .maplibregl-ctrl-group button:not(:disabled):hover{ background-color:rgba(232,163,61,.18); }
+  .maplibregl-ctrl-group button:not(:disabled):hover{ background-color:color-mix(in srgb, var(--accent) 18%, transparent); }
   .maplibregl-ctrl-group .maplibregl-ctrl-icon{ filter:invert(1) hue-rotate(180deg); }
   /* boussole : nord en rouge, sud clair */
   .maplibregl-ctrl-group .maplibregl-ctrl-compass .maplibregl-ctrl-icon{ filter:none !important; background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 29 29%27%3E%3Cpath fill=%27%23e5383b%27 d=%27m10.5 14 4-8 4 8h-8z%27/%3E%3Cpath fill=%27%23d9dde3%27 d=%27m10.5 16 4 8 4-8h-8z%27/%3E%3C/svg%3E") !important; }
@@ -683,7 +683,12 @@
 
   .panel-footer{ margin-top:auto; padding-top:6px; }
   .attribution{ margin:0; font-size:10px; line-height:1.5; color:var(--muted-2); }
-  .version-line{ margin:4px 0 0; font-size:10px; color:var(--muted-2); }
+  .version-line{ margin:4px 0 0; font-size:10px; color:var(--muted-2); display:flex; align-items:center; gap:6px; }
+  .attribution[hidden]{ display:none; }
+  /* crédits du panneau repliés derrière un « i » (comme ceux de la carte) */
+  .credits-btn{ flex:0 0 auto; width:18px; height:18px; padding:0; border-radius:50%; border:0; cursor:pointer;
+    background:var(--accent); color:var(--bg); font:700 12px/18px var(--font-ui); text-align:center; }
+  .credits-btn[aria-expanded="true"]{ box-shadow:0 0 0 3px var(--accent-soft); }
 
 
   #track-title-badge{
@@ -714,7 +719,7 @@
     font-size:20px; font-weight:700; color:var(--text); line-height:1.1; font-variant-numeric:tabular-nums;
   }
   #track-title-badge.nav.off{ border-color:#e5484d; background:rgba(229,72,77,.82); color:#fff; }
-  #track-title-badge.nav.warn{ border-color:#e8a33d; }
+  #track-title-badge.nav.warn{ border-color:var(--accent); }
   #track-title-badge.nav .nav-arrow{ flex:none; width:34px; height:34px; color:var(--accent); }
   #track-title-badge.nav.off .nav-arrow{ color:#fff; }
   #track-title-badge.nav .nav-dist:empty{ display:none; }
@@ -899,7 +904,7 @@
   .maplibregl-ctrl-group button.sv-map-btn.sv-active{ background:var(--accent) !important; color:#231705; }
   #sv-banner{
     position:absolute; z-index:6; left:50%; top:64px; transform:translateX(-50%);
-    padding:8px 16px; border-radius:8px; background:rgba(232,163,61,.8); color:#14181f;
+    padding:8px 16px; border-radius:8px; background:color-mix(in srgb, var(--accent) 80%, transparent); color:#14181f;
     font-weight:700; font-size:13px; box-shadow:0 4px 14px rgba(0,0,0,.5);
     white-space:nowrap; pointer-events:none;
   }
@@ -935,7 +940,7 @@
   .gpx-tabs{ display:flex; gap:4px; padding:3px; margin-bottom:10px; background:var(--field-bg); border:1px solid var(--panel-border); border-radius:8px; }
   .gpx-tab{ flex:1; padding:7px 8px; border:0; border-radius:6px; background:transparent; color:var(--text-muted); font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; transition:background .15s ease, color .15s ease; }
   .gpx-tab:hover{ color:var(--text); }
-  .gpx-tab[aria-selected="true"]{ background:var(--accent-soft); color:var(--accent); box-shadow:inset 0 0 0 1px rgba(232,163,61,.45); }
+  .gpx-tab[aria-selected="true"]{ background:var(--accent-soft); color:var(--accent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
   .gpx-tab:focus-visible, .gpx-src:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
   .gpx-srcs{ display:flex; gap:6px; margin-bottom:10px; }
   .gpx-src{ flex:1; padding:7px 6px; border:1px solid var(--panel-border); border-radius:7px; background:var(--field-bg); color:var(--text-muted); font-family:inherit; font-size:12px; font-weight:600; cursor:pointer; text-align:center; line-height:1.25; }
@@ -953,7 +958,7 @@
   @keyframes gpxSlide{ 0%{ left:-35%; } 100%{ left:100%; } }
   .gpx-status.working::before, .gpx-results button.loading::before{
     content:''; display:inline-block; width:11px; height:11px; margin-right:7px; vertical-align:-1px; box-sizing:border-box;
-    border:2px solid rgba(232,163,61,.3); border-top-color:var(--accent); border-radius:50%; animation:gpxSpin .8s linear infinite; }
+    border:2px solid color-mix(in srgb, var(--accent) 30%, transparent); border-top-color:var(--accent); border-radius:50%; animation:gpxSpin .8s linear infinite; }
   .gpx-busy{ margin-top:7px; }
   .gpx-busy[hidden]{ display:none; }
   .gpx-busy-track{ height:5px; border-radius:3px; background:var(--field-bg); border:1px solid var(--panel-border); overflow:hidden; position:relative; }
@@ -991,7 +996,7 @@
     --text:#1f2329;
     --text-muted:#5b626d;
     --accent:#ff8a00;
-    --accent-soft: rgba(255,138,0,.16);
+    --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
     --accent-2:#1d8796;
     --accent-2-soft: rgba(29,135,150,.14);
     --danger:#c0463b;
@@ -1098,6 +1103,11 @@
         <button class="btn" id="theme-grey" type="button" data-i18n="ts.grey">Gris</button>
         <button class="btn" id="theme-light" type="button" data-i18n="ts.light">Clair</button>
       </div>
+      <div class="ts-row">
+        <span data-i18n="ts.accent">Couleur de l'interface</span>
+        <input type="color" id="ui-accent">
+        <button class="btn" id="ui-accent-reset" type="button" data-i18n="ts.accentDef">Orange</button>
+      </div>
       <div class="ts-row theme-switch">
         <span data-i18n="ts.float">Icônes flottantes</span>
         <button class="btn ts-yn" id="float-on" type="button" data-i18n-title="yes" title="Oui" aria-label="Oui">✓</button>
@@ -1166,8 +1176,8 @@
     </div>
 
     <div class="panel-footer">
-      <p class="attribution" data-i18n="attribution">Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line">v1.5.23 · © A.Legat</p>
+      <p class="attribution" id="panel-credits" data-i18n="attribution" hidden>Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
+      <p class="version-line"><button class="credits-btn" id="btnCredits" type="button" data-i18n-title="credits" title="Crédits" aria-label="Crédits" aria-expanded="false" aria-controls="panel-credits">i</button> v1.5.24 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
@@ -1848,7 +1858,7 @@ const I18N = {
     'title.resize': "Glisser pour redimensionner", 'title.doc': "Documentation", 'title.help': "Aide et documentation", 'title.toMaker': "Ouvrir dans The-GPX-Box (créer / modifier un tracé) — la trace chargée y est transmise", 'title.panelHide': "Masquer le panneau (carte seule)", 'title.panelShow': "Afficher le panneau",
     'title.coord': "Coordonnées du curseur", 'title.coordSys': "Système de coordonnées",
     'title.tools': "Outils", 'tools.toMaker': "Ouvrir dans The-GPX-Box", 'tools.trackStyle': "Options", 'tools.osm': "Traces OpenStreetMap", 'tools.lang': "English", 'tools.help': "Aide et documentation",
-    'title.yes': "Oui", 'title.no': "Non", 'title.trackStyle': "Style de la trace", 'ts.color': "Couleur", 'ts.width': "Épaisseur", 'ts.auto': "Auto", 'ts.lang': "Langue", 'ts.theme': "Thème", 'ts.dark': "Foncé", 'ts.grey': "Gris", 'ts.light': "Clair", 'ts.float': "Icônes flottantes", 'ts.yes': "Oui", 'ts.no': "Non", 'ctx.points': "Afficher les points", 'ctx.tips': "Infobulles sur les points", 'ctx.point': "Point",
+    'title.yes': "Oui", 'title.no': "Non", 'title.trackStyle': "Style de la trace", 'ts.color': "Couleur", 'ts.accent': "Couleur de l'interface", 'ts.accentDef': "Orange", 'title.credits': "Crédits", 'ts.width': "Épaisseur", 'ts.auto': "Auto", 'ts.lang': "Langue", 'ts.theme': "Thème", 'ts.dark': "Foncé", 'ts.grey': "Gris", 'ts.light': "Clair", 'ts.float': "Icônes flottantes", 'ts.yes': "Oui", 'ts.no': "Non", 'ctx.points': "Afficher les points", 'ctx.tips': "Infobulles sur les points", 'ctx.point': "Point",
     'title.overview': "Vue générale", 'title.zoomIn': "Zoom avant", 'title.zoomOut': "Zoom arrière", 'title.lang': "Switch to English",
     'title.sv': "Google Street View : cliquer ensuite sur la carte", 'sv.banner': "Cliquez sur la carte pour ouvrir Google Street View (Échap : annuler)",
     'title.osm': "Traces GPS OpenStreetMap (importer / envoyer)", 'osm.title': "Traces GPS · OpenStreetMap",
@@ -1970,7 +1980,7 @@ const I18N = {
     'title.resize': "Drag to resize", 'title.doc': "Documentation", 'title.help': "Help and documentation", 'title.toMaker': "Open in The-GPX-Box (draw / edit a route) — the loaded track is passed on", 'title.panelHide': "Hide the panel (map only)", 'title.panelShow': "Show the panel",
     'title.coord': "Cursor coordinates", 'title.coordSys': "Coordinate system",
     'title.tools': "Tools", 'tools.toMaker': "Open in The-GPX-Box", 'tools.trackStyle': "Options", 'tools.osm': "OpenStreetMap tracks", 'tools.lang': "Français", 'tools.help': "Help and documentation",
-    'title.yes': "Yes", 'title.no': "No", 'title.trackStyle': "Track style", 'ts.color': "Colour", 'ts.width': "Width", 'ts.auto': "Auto", 'ts.lang': "Language", 'ts.theme': "Theme", 'ts.dark': "Dark", 'ts.grey': "Grey", 'ts.light': "Light", 'ts.float': "Floating icons", 'ts.yes': "Yes", 'ts.no': "No", 'ctx.points': "Show points", 'ctx.tips': "Tooltips on points", 'ctx.point': "Point",
+    'title.yes': "Yes", 'title.no': "No", 'title.trackStyle': "Track style", 'ts.color': "Colour", 'ts.accent': "Interface colour", 'ts.accentDef': "Orange", 'title.credits': "Credits", 'ts.width': "Width", 'ts.auto': "Auto", 'ts.lang': "Language", 'ts.theme': "Theme", 'ts.dark': "Dark", 'ts.grey': "Grey", 'ts.light': "Light", 'ts.float': "Floating icons", 'ts.yes': "Yes", 'ts.no': "No", 'ctx.points': "Show points", 'ctx.tips': "Tooltips on points", 'ctx.point': "Point",
     'title.overview': "Overview", 'title.zoomIn': "Zoom in", 'title.zoomOut': "Zoom out", 'title.lang': "Passer en français",
     'title.sv': "Google Street View: then click on the map", 'sv.banner': "Click on the map to open Google Street View (Esc: cancel)",
     'title.osm': "OpenStreetMap GPS traces (import / upload)", 'osm.title': "GPS traces · OpenStreetMap",
@@ -3257,6 +3267,37 @@ onLanguageChange.push(() => { if (legendMenu.classList.contains('open')) renderL
 /* ---- options de style de la trace (couleur / épaisseur) ---- */
 const tsSection = document.getElementById('track-style-section');
 const tsBtn = document.getElementById('btnTrackStyle');
+/* crédits du panneau : repliés derrière le bouton « i » */
+(function(){
+  const b = document.getElementById('btnCredits'), c = document.getElementById('panel-credits');
+  if (!b || !c) return;
+  b.addEventListener('click', () => { c.hidden = !c.hidden; b.setAttribute('aria-expanded', c.hidden ? 'false' : 'true'); });
+})();
+/* Options › couleur de l'interface : remplace l'orange (--accent) ; « Orange » revient à la couleur du thème */
+(function(){
+  const KEY = 'gpx3d-accent', inp = document.getElementById('ui-accent'), reset = document.getElementById('ui-accent-reset');
+  if (!inp || !reset) return;
+  const root = document.documentElement;
+  const themeAccent = () => { const v = root.style.getPropertyValue('--accent'); root.style.removeProperty('--accent');
+    const t = getComputedStyle(root).getPropertyValue('--accent').trim(); if (v) root.style.setProperty('--accent', v); return t; };
+  function sync(){
+    let c = ''; try { c = localStorage.getItem(KEY) || ''; } catch(e){}
+    inp.value = /^#[0-9a-f]{6}$/i.test(c) ? c : themeAccent();
+    reset.classList.toggle('active', !c);
+  }
+  inp.addEventListener('input', () => {
+    root.style.setProperty('--accent', inp.value);
+    try { localStorage.setItem(KEY, inp.value); } catch(e){}
+    reset.classList.remove('active');
+  });
+  reset.addEventListener('click', () => {
+    root.style.removeProperty('--accent');
+    try { localStorage.removeItem(KEY); } catch(e){}
+    sync();
+  });
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });   // thème changé : l'orange par défaut suit
+  sync();
+})();
 const tsColor = document.getElementById('ts-color');
 const tsAuto = document.getElementById('ts-auto');
 const tsWidth = document.getElementById('ts-width');
