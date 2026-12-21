@@ -1156,7 +1156,7 @@
 
     <div class="panel-footer">
       <p class="attribution" data-i18n="attribution">Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line">v1.5.21 · © A.Legat</p>
+      <p class="version-line">v1.5.22 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
@@ -4005,6 +4005,9 @@ function mapPadding(extra){
   const panelEl = document.getElementById('panel');
   const pr = panelEl ? panelEl.getBoundingClientRect() : null;
   const pad = { top: M, right: M, bottom: M, left: M };
+  // padding mémorisé par la carte (easeTo / flyTo avec 'padding') : il s'ajouterait à celui-ci → on le remet à zéro
+  const cur = map.getPadding();
+  if (cur && (cur.top || cur.right || cur.bottom || cur.left)) map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
   if (pr && pr.width && pr.height){
     if (isStackedLayout()) pad.bottom += Math.max(0, mr.bottom - pr.top);   // panneau sous la carte
     else pad.left += Math.max(0, pr.right - mr.left);                             // panneau à gauche
@@ -4234,7 +4237,12 @@ let startViewTouched = false;
 ['dragstart', 'zoomstart', 'rotatestart'].forEach(ev => map.on(ev, e => { if (e.originalEvent) startViewTouched = true; }));
 function showStartArea(){
   if (state.track || startViewTouched) return;
-  if (geo.userLoc) map.flyTo({ center: [geo.userLoc.lon, geo.userLoc.lat], zoom: 12, padding: mapPadding(), duration: 1500 });
+  if (geo.userLoc){
+    // décalage (offset) et non 'padding' : flyTo mémorise le padding dans la carte, et chaque fitBounds
+    // suivant l'ajoutait au sien (vue générale poussée vers la droite de la largeur du panneau)
+    const p = mapPadding();
+    map.flyTo({ center: [geo.userLoc.lon, geo.userLoc.lat], zoom: 12, offset: [(p.left - p.right) / 2, (p.top - p.bottom) / 2], duration: 1500 });
+  }
   else map.fitBounds(BELGIUM_BOUNDS, { padding: mapPadding(), duration: 0 });
 }
 showStartArea(); // la caméra se règle sans attendre le chargement des tuiles
