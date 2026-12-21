@@ -515,6 +515,9 @@
   .hdr-btn:hover{ background:var(--glass-hover); box-shadow:0 0 0 3px var(--accent-soft); }
   .hdr-btn:active{ transform:scale(.93); }
   .hdr-btn.active{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  /* engrenage des Options : tourne d'un sixième de tour quand la fenêtre est ouverte (comme dans Our Météo) */
+  #btnTrackStyle svg, #tools-menu .tm-item[data-for="btnTrackStyle"] .tm-ico svg{ transition:transform .3s; }
+  #btnTrackStyle.active svg, #tools-menu .tm-item[data-for="btnTrackStyle"].active .tm-ico svg{ transform:rotate(60deg); }
 
   /* menu « Outils » : remplace la rangée de boutons de l'en-tête sur tablette, téléphone et fenêtre étroite */
   #btnTools{ display:none; }
@@ -1134,7 +1137,7 @@
 
     <div class="panel-footer">
       <p class="attribution" data-i18n="attribution">Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line">v1.5.17 · © A.Legat</p>
+      <p class="version-line">v1.5.18 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
