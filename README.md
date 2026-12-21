@@ -40,4 +40,4 @@ Bibliothèques : [MapLibre GL JS](https://maplibre.org/) 5.12, [proj4js](http://
 
 ## Auteur
 
-© A.Legat — v1.5.21
+© A.Legat — v1.5.22
