@@ -1177,7 +1177,7 @@
 
     <div class="panel-footer">
       <p class="attribution" id="panel-credits" data-i18n="attribution" hidden>Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line"><button class="credits-btn" id="btnCredits" type="button" data-i18n-title="credits" title="Crédits" aria-label="Crédits" aria-expanded="false" aria-controls="panel-credits">i</button> v1.5.25 · © A.Legat</p>
+      <p class="version-line"><button class="credits-btn" id="btnCredits" type="button" data-i18n-title="credits" title="Crédits" aria-label="Crédits" aria-expanded="false" aria-controls="panel-credits">i</button> v1.5.26 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
@@ -4118,7 +4118,8 @@ const WEATHER_MAX_AGE_MS = 10 * 60 * 1000; // ...ou si le relevé a plus de 10 m
 /* codes météo WMO (Open-Meteo) : [libellé, icône jour, icône nuit] */
 const WMO_CODES = {
   0:['Ciel dégagé','☀️','🌙'], 1:['Plutôt dégagé','🌤️','🌙'], 2:['Partiellement nuageux','⛅','☁️'], 3:['Couvert','☁️','☁️'],
-  45:['Brouillard','🌫️'], 48:['Brouillard givrant','🌫️'],
+  // brouillard : 🌁 plutôt que 🌫️, rendu sous Windows comme un carré gris clair presque invisible
+  45:['Brouillard','🌁'], 48:['Brouillard givrant','🌁'],
   51:['Bruine légère','🌦️'], 53:['Bruine','🌦️'], 55:['Bruine dense','🌦️'],
   56:['Bruine verglaçante légère','🌧️'], 57:['Bruine verglaçante dense','🌧️'],
   61:['Pluie faible','🌧️'], 63:['Pluie modérée','🌧️'], 65:['Pluie forte','🌧️'],
