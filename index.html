@@ -573,7 +573,8 @@
   }
   .ts-row{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted); }
   .ts-row > span:first-child{ width:102px; flex:0 0 auto; white-space:nowrap; }
-  .ts-row > span.ts-wrap{ white-space:normal; line-height:1.2; }   /* libellé long : sur deux lignes plutôt que sous les boutons */
+  .ts-row > span.ts-wrap{ width:auto; }   /* libellé long : sa largeur naturelle, sur une ligne */
+  .ts-row .btn.ts-yn{ min-width:30px; padding:3px 6px; font-size:13px; line-height:1; }   /* Oui / Non : ✓ / ✗ */
   .ts-row input[type=color]{
     width:34px; height:24px; padding:0; border:1px solid var(--panel-border);
     border-radius:6px; background:none; cursor:pointer;
@@ -1099,15 +1100,15 @@
       </div>
       <div class="ts-row theme-switch">
         <span data-i18n="ts.float">Icônes flottantes</span>
-        <button class="btn" id="float-on" type="button" data-i18n="ts.yes">Oui</button>
-        <button class="btn" id="float-off" type="button" data-i18n="ts.no">Non</button>
+        <button class="btn ts-yn" id="float-on" type="button" data-i18n-title="yes" title="Oui" aria-label="Oui">✓</button>
+        <button class="btn ts-yn" id="float-off" type="button" data-i18n-title="no" title="Non" aria-label="Non">✗</button>
       </div>
       <div class="ts-sub" data-i18n="alerts.title">Alertes du suivi GPS</div>
       <div class="nav-alerts" id="ts-alerts"></div>
       <div class="ts-row theme-switch">
         <span class="ts-wrap" data-i18n="alerts.ask">Proposer au lancement</span>
-        <button class="btn" id="nav-ask-on" type="button" data-i18n="ts.yes">Oui</button>
-        <button class="btn" id="nav-ask-off" type="button" data-i18n="ts.no">Non</button>
+        <button class="btn ts-yn" id="nav-ask-on" type="button" data-i18n-title="yes" title="Oui" aria-label="Oui">✓</button>
+        <button class="btn ts-yn" id="nav-ask-off" type="button" data-i18n-title="no" title="Non" aria-label="Non">✗</button>
       </div>
     </div>
 
@@ -1166,7 +1167,7 @@
 
     <div class="panel-footer">
       <p class="attribution" data-i18n="attribution">Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line">v1.5.22 · © A.Legat</p>
+      <p class="version-line">v1.5.23 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
@@ -1847,7 +1848,7 @@ const I18N = {
     'title.resize': "Glisser pour redimensionner", 'title.doc': "Documentation", 'title.help': "Aide et documentation", 'title.toMaker': "Ouvrir dans The-GPX-Box (créer / modifier un tracé) — la trace chargée y est transmise", 'title.panelHide': "Masquer le panneau (carte seule)", 'title.panelShow': "Afficher le panneau",
     'title.coord': "Coordonnées du curseur", 'title.coordSys': "Système de coordonnées",
     'title.tools': "Outils", 'tools.toMaker': "Ouvrir dans The-GPX-Box", 'tools.trackStyle': "Options", 'tools.osm': "Traces OpenStreetMap", 'tools.lang': "English", 'tools.help': "Aide et documentation",
-    'title.trackStyle': "Style de la trace", 'ts.color': "Couleur", 'ts.width': "Épaisseur", 'ts.auto': "Auto", 'ts.lang': "Langue", 'ts.theme': "Thème", 'ts.dark': "Foncé", 'ts.grey': "Gris", 'ts.light': "Clair", 'ts.float': "Icônes flottantes", 'ts.yes': "Oui", 'ts.no': "Non", 'ctx.points': "Afficher les points", 'ctx.tips': "Infobulles sur les points", 'ctx.point': "Point",
+    'title.yes': "Oui", 'title.no': "Non", 'title.trackStyle': "Style de la trace", 'ts.color': "Couleur", 'ts.width': "Épaisseur", 'ts.auto': "Auto", 'ts.lang': "Langue", 'ts.theme': "Thème", 'ts.dark': "Foncé", 'ts.grey': "Gris", 'ts.light': "Clair", 'ts.float': "Icônes flottantes", 'ts.yes': "Oui", 'ts.no': "Non", 'ctx.points': "Afficher les points", 'ctx.tips': "Infobulles sur les points", 'ctx.point': "Point",
     'title.overview': "Vue générale", 'title.zoomIn': "Zoom avant", 'title.zoomOut': "Zoom arrière", 'title.lang': "Switch to English",
     'title.sv': "Google Street View : cliquer ensuite sur la carte", 'sv.banner': "Cliquez sur la carte pour ouvrir Google Street View (Échap : annuler)",
     'title.osm': "Traces GPS OpenStreetMap (importer / envoyer)", 'osm.title': "Traces GPS · OpenStreetMap",
@@ -1969,7 +1970,7 @@ const I18N = {
     'title.resize': "Drag to resize", 'title.doc': "Documentation", 'title.help': "Help and documentation", 'title.toMaker': "Open in The-GPX-Box (draw / edit a route) — the loaded track is passed on", 'title.panelHide': "Hide the panel (map only)", 'title.panelShow': "Show the panel",
     'title.coord': "Cursor coordinates", 'title.coordSys': "Coordinate system",
     'title.tools': "Tools", 'tools.toMaker': "Open in The-GPX-Box", 'tools.trackStyle': "Options", 'tools.osm': "OpenStreetMap tracks", 'tools.lang': "Français", 'tools.help': "Help and documentation",
-    'title.trackStyle': "Track style", 'ts.color': "Colour", 'ts.width': "Width", 'ts.auto': "Auto", 'ts.lang': "Language", 'ts.theme': "Theme", 'ts.dark': "Dark", 'ts.grey': "Grey", 'ts.light': "Light", 'ts.float': "Floating icons", 'ts.yes': "Yes", 'ts.no': "No", 'ctx.points': "Show points", 'ctx.tips': "Tooltips on points", 'ctx.point': "Point",
+    'title.yes': "Yes", 'title.no': "No", 'title.trackStyle': "Track style", 'ts.color': "Colour", 'ts.width': "Width", 'ts.auto': "Auto", 'ts.lang': "Language", 'ts.theme': "Theme", 'ts.dark': "Dark", 'ts.grey': "Grey", 'ts.light': "Light", 'ts.float': "Floating icons", 'ts.yes': "Yes", 'ts.no': "No", 'ctx.points': "Show points", 'ctx.tips': "Tooltips on points", 'ctx.point': "Point",
     'title.overview': "Overview", 'title.zoomIn': "Zoom in", 'title.zoomOut': "Zoom out", 'title.lang': "Passer en français",
     'title.sv': "Google Street View: then click on the map", 'sv.banner': "Click on the map to open Google Street View (Esc: cancel)",
     'title.osm': "OpenStreetMap GPS traces (import / upload)", 'osm.title': "GPS traces · OpenStreetMap",
