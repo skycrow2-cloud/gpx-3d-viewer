@@ -1177,7 +1177,7 @@
 
     <div class="panel-footer">
       <p class="attribution" id="panel-credits" data-i18n="attribution" hidden>Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line"><button class="credits-btn" id="btnCredits" type="button" data-i18n-title="credits" title="Crédits" aria-label="Crédits" aria-expanded="false" aria-controls="panel-credits">i</button> v1.5.24 · © A.Legat</p>
+      <p class="version-line"><button class="credits-btn" id="btnCredits" type="button" data-i18n-title="credits" title="Crédits" aria-label="Crédits" aria-expanded="false" aria-controls="panel-credits">i</button> v1.5.25 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
@@ -4064,6 +4064,10 @@ function mapPadding(extra){
     if (isStackedLayout()) pad.bottom += Math.max(0, mr.bottom - pr.top);   // panneau sous la carte
     else pad.left += Math.max(0, pr.right - mr.left);                             // panneau à gauche
   }
+  // colonne d'icônes de droite (zoom, boussole, Street View, fonds…) : la trace ne passe pas dessous
+  const rc = document.querySelector('.maplibregl-ctrl-top-right');
+  const rr = rc ? rc.getBoundingClientRect() : null;
+  if (rr && rr.width && rr.left > mr.left + mr.width / 2) pad.right = Math.max(pad.right, mr.right - rr.left + 16);
   // on garde toujours au moins 40 % de la carte pour cadrer la trace (poignée tirée au maximum)
   pad.left = Math.min(pad.left, mr.width * 0.6 - M);
   pad.bottom = Math.min(pad.bottom, mr.height * 0.6 - M);
