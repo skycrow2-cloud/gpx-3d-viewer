@@ -573,6 +573,7 @@
   }
   .ts-row{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted); }
   .ts-row > span:first-child{ width:102px; flex:0 0 auto; white-space:nowrap; }
+  .ts-row > span.ts-wrap{ white-space:normal; line-height:1.2; }   /* libellé long : sur deux lignes plutôt que sous les boutons */
   .ts-row input[type=color]{
     width:34px; height:24px; padding:0; border:1px solid var(--panel-border);
     border-radius:6px; background:none; cursor:pointer;
@@ -1104,7 +1105,7 @@
       <div class="ts-sub" data-i18n="alerts.title">Alertes du suivi GPS</div>
       <div class="nav-alerts" id="ts-alerts"></div>
       <div class="ts-row theme-switch">
-        <span data-i18n="alerts.ask">Proposer au lancement</span>
+        <span class="ts-wrap" data-i18n="alerts.ask">Proposer au lancement</span>
         <button class="btn" id="nav-ask-on" type="button" data-i18n="ts.yes">Oui</button>
         <button class="btn" id="nav-ask-off" type="button" data-i18n="ts.no">Non</button>
       </div>
