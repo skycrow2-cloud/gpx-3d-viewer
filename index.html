@@ -279,7 +279,13 @@
     grid-template-columns:1fr 1fr;
     gap:4px 12px;
     font-variant-numeric: tabular-nums;
+    /* même cadre sombre que le graphique de profil */
+    padding:8px 10px;
+    background:var(--chart-bg);
+    border:1px solid var(--panel-border);
+    border-radius:var(--radius);
   }
+  .stats:empty{ display:none; }
   .stat{ display:flex; flex-direction:column; gap:0; line-height:1.25; }
   .stat .stat-label{ font-size:10.5px; color:var(--text-muted); }
   .stat .stat-value{ font-family:var(--font-ui); font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--accent); }
@@ -1137,7 +1143,7 @@
 
     <div class="panel-footer">
       <p class="attribution" data-i18n="attribution">Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line">v1.5.18 · © A.Legat</p>
+      <p class="version-line">v1.5.19 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
