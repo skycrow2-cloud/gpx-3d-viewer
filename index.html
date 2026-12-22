@@ -64,16 +64,20 @@
   .maplibregl-ctrl-attrib-button{ background-image:none !important; background-color: var(--accent) !important;
     -webkit-mask:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E") center / 24px 24px no-repeat; mask:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E%3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E%3C/svg%3E") center / 24px 24px no-repeat; }
   .maplibregl-ctrl-attrib a{ color: var(--text-muted); text-shadow: var(--attrib-shadow); }
+  /* échelle identique à celle de The-GPX-Box : trait fin sans fond, encore plus petite sur téléphone */
   .maplibregl-ctrl-scale{
-    background:var(--glass);
-    border-color:var(--accent);
-    border-width:2px;
-    color:var(--accent);
-    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-    font-size:13px;
-    font-weight:600;
-    padding:2px 6px;
-    box-shadow:var(--glass-shadow);
+    background:none;
+    border-color:#3a3f47;
+    border-width:1.5px;
+    color:#3a3f47;
+    font-size:10px;
+    line-height:1.25;
+    padding:0 4px;
+    opacity:.9;
+    text-shadow:0 0 2px rgba(255,255,255,.8), 0 0 3px rgba(255,255,255,.6);
+  }
+  @media (max-width:760px), (max-height:500px) and (orientation:landscape){
+    .maplibregl-ctrl-scale{ font-size:9px; line-height:1.15; padding:0 3px; border-width:1px; }
   }
   .maplibregl-ctrl-bottom-left{
     left: calc(var(--panel-w, 380px) + 10px) !important;
@@ -1177,7 +1181,7 @@
 
     <div class="panel-footer">
       <p class="attribution" id="panel-credits" data-i18n="attribution" hidden>Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line"><button class="credits-btn" id="btnCredits" type="button" data-i18n-title="credits" title="Crédits" aria-label="Crédits" aria-expanded="false" aria-controls="panel-credits">i</button> v1.5.27 · © A.Legat</p>
+      <p class="version-line"><button class="credits-btn" id="btnCredits" type="button" data-i18n-title="credits" title="Crédits" aria-label="Crédits" aria-expanded="false" aria-controls="panel-credits">i</button> v1.5.28 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
@@ -2897,7 +2901,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && svPickMode
 onLanguageChange.push(() => { const b = document.getElementById('sv-banner'); if (b) b.textContent = tx('sv.banner'); });
 map.addControl({ onAdd(){ return document.getElementById('menu-map'); }, onRemove(){} }, 'top-right'); // fond de carte, sous Street View
 map.addControl({ onAdd(){ return document.getElementById('menu-legend'); }, onRemove(){} }, 'top-right'); // légende, sous le fond de carte
-map.addControl(new maplibregl.ScaleControl({ maxWidth: 200, unit: 'metric' }), 'bottom-left');
+map.addControl(new maplibregl.ScaleControl({ maxWidth: Math.min(screen.width, screen.height) <= 760 ? 70 : 110, unit: 'metric' }), 'bottom-left');
 
 /* ============================================================
    Coordonnées du curseur : WGS84 / Lambert 72 (EPSG:31370) / Lambert 2008 (EPSG:3812)
