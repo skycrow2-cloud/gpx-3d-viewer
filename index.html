@@ -1177,7 +1177,7 @@
 
     <div class="panel-footer">
       <p class="attribution" id="panel-credits" data-i18n="attribution" hidden>Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line"><button class="credits-btn" id="btnCredits" type="button" data-i18n-title="credits" title="Crédits" aria-label="Crédits" aria-expanded="false" aria-controls="panel-credits">i</button> v1.5.26 · © A.Legat</p>
+      <p class="version-line"><button class="credits-btn" id="btnCredits" type="button" data-i18n-title="credits" title="Crédits" aria-label="Crédits" aria-expanded="false" aria-controls="panel-credits">i</button> v1.5.27 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
@@ -3477,7 +3477,7 @@ map.on('load', () => {
 });
 
 /* ============================================================
-   Survol de la trace dans la carte : point repéré sur la trace, bulle (distance, altitude, vitesse, heure)
+   Survol de la trace dans la carte : point repéré sur la trace, bulle (distance, altitude, vitesse)
    et repère sur le profil
    ============================================================ */
 (function initTrackHover(){
@@ -3523,7 +3523,6 @@ map.on('load', () => {
     if (ptHit) parts.unshift(tx('ctx.point') + ' ' + (i + 1));
     if (p.ele != null) parts.push(Math.round(p.ele) + ' m');
     const v = track.speedsKmh[i]; if (v != null) parts.push(v.toFixed(1) + ' km/h');
-    if (p.time != null) parts.push(new Date(p.time).toLocaleTimeString(LANG === 'fr' ? 'fr-BE' : 'en-GB', { hour: '2-digit', minute: '2-digit' }));
     tip.textContent = parts.join(' · ');
     tip.style.display = 'block';
     const mr = map.getContainer().getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
