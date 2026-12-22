@@ -425,6 +425,53 @@
   #coord-system:focus{ outline:none; }
   #coord-system option{ background:var(--option-bg); color:var(--text); }
 
+  /* recherche de lieu, en haut à gauche de la carte (comme The-GPX-Box) : la boîte garde la taille de l'icône,
+     le champ et les résultats se déplient par-dessus la carte (vers la gauche si la place manque à droite) */
+  #search-box{
+    position:absolute; z-index:7;
+    top:10px; left:calc(var(--panel-w, 380px) + 10px);
+    width:var(--ctl); height:var(--ctl);
+  }
+  .search-row{
+    position:absolute; top:0; left:0; box-sizing:border-box; width:var(--ctl); height:var(--ctl);
+    display:flex; align-items:center; padding:4px; border-radius:999px; overflow:hidden;
+    background:var(--glass); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    border:1px solid var(--glass-border); box-shadow:var(--glass-shadow);
+  }
+  #search-toggle{
+    flex:0 0 auto; width:calc(var(--ctl) - 10px); height:calc(var(--ctl) - 10px); padding:0;
+    display:flex; align-items:center; justify-content:center;
+    background:transparent; border:0; border-radius:50%; color:var(--accent); cursor:pointer; touch-action:manipulation;
+  }
+  #search-toggle:hover{ background:var(--glass-hover); }
+  #search-input{
+    display:none; flex:1 1 auto; min-width:0; padding:5px 10px 5px 6px; border:0; background:transparent;
+    color:var(--text); font-family:inherit; font-size:13.5px; user-select:text; -webkit-user-select:text; touch-action:auto; cursor:text;
+  }
+  #search-input:focus{ outline:none; }
+  #search-input::placeholder{ color:var(--text-muted); opacity:1; }
+  #search-box.expanded .search-row{ width:var(--search-w, 300px); background:var(--window-bg); -webkit-backdrop-filter:var(--window-blur); backdrop-filter:var(--window-blur); }
+  #search-box.expanded #search-input{ display:block; }
+  #search-results{
+    position:absolute; top:calc(100% + 5px); left:0; box-sizing:border-box; width:var(--search-w, 300px);
+    max-height:min(300px, 45vh); overflow-y:auto; touch-action:pan-y; cursor:default;
+    background:var(--window-bg); -webkit-backdrop-filter:var(--window-blur); backdrop-filter:var(--window-blur);
+    border:1px solid var(--panel-border); border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,.5); font-size:12.5px;
+  }
+  #search-box:not(.expanded) #search-results, #search-results:empty{ display:none; }
+  #search-box.to-left .search-row, #search-box.to-left #search-results{ left:auto; right:0; }
+  #search-results button{
+    display:block; width:100%; padding:8px 12px; border:0; border-bottom:1px solid var(--panel-border);
+    background:transparent; color:var(--text); font:inherit; line-height:1.35; text-align:left; cursor:pointer;
+  }
+  #search-results button:last-child{ border-bottom:0; }
+  #search-results button:hover, #search-results button:focus-visible{ background:var(--accent-soft); outline:none; }
+  #search-results .search-msg{ padding:8px 12px; color:var(--text-muted); }
+  #search-box.loading #search-toggle svg{ opacity:.35; }
+  #search-box.loading #search-toggle::before{ content:''; position:absolute; width:22px; height:22px; box-sizing:border-box; border-radius:50%;
+    border:2px solid var(--accent-soft); border-top-color:var(--accent); animation:gpxSpin .8s linear infinite; }
+  .search-marker{ width:16px; height:16px; box-sizing:content-box; border-radius:50%; background:var(--accent-2); border:3px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.5); pointer-events:none; }
+
   /* bouton masquer / afficher le panneau gauche (carte seule) */
   /* languette collée au bord du panneau, à mi-hauteur (comme The-GPX-Box) */
   #panel-toggle{
@@ -653,9 +700,9 @@
   /* barre lieu + météo (sur la carte, toujours visible dès qu'un lieu est connu) */
   #weather-bar{
     position:absolute; z-index:4;
-    top:10px; left:calc(var(--panel-w, 380px) + 10px); right:auto;
+    top:10px; left:calc(var(--panel-w, 380px) + 18px + var(--ctl)); right:auto;   /* à droite de la recherche de lieu */
     display:flex; align-items:center; gap:0;
-    max-width:calc(100vw - var(--panel-w, 380px) - 80px);
+    max-width:calc(100vw - var(--panel-w, 380px) - 88px - var(--ctl));
     padding:6px 14px; border-radius:999px;
     background:var(--glass);
     -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
@@ -801,7 +848,7 @@
     #panel{ width:min(300px, 42vw) !important; min-width:0 !important; padding:8px 12px 8px; gap:8px; }
     .panel-header .tagline, .panel-header h1{ display:none; }   /* 5 boutons + icône : pas de place pour le titre */
     .panel-header img.app-icon{ width:34px; height:34px; }
-    #track-title-badge{ top:8px; max-width:40vw; }
+    #track-title-badge{ top:8px; max-width:min(40vw, calc(100vw - var(--panel-w, 0px) - 2 * (26px + 2 * var(--ctl)))); }
   }
   /* téléphone (portrait ou paysage) : l'opacité se replie en icône, posée au-dessus de la boîte de coordonnées ;
      toucher l'icône déplie le curseur vers la droite (comme les coordonnées) */
@@ -838,11 +885,12 @@
     html #panel{ max-height:none; }   /* la règle « téléphone en portrait » (largeur ≤ 560 px) coupait le panneau à 42 % */
     /* aucun GPX chargé : languette en haut du bord du panneau ; la colonne météo / assiette passe juste à sa droite */
     html body:not(.has-track) #panel-toggle{ top:10px; transform:none; }
-    html body:not(.has-track) #weather-bar{ left:calc(var(--panel-w, 0px) + 30px); }
+    html body:not(.has-track) #search-box{ left:calc(var(--panel-w, 0px) + 30px); }
+    html body:not(.has-track) #weather-bar{ left:calc(var(--panel-w, 0px) + 38px + var(--ctl)); }
     html body:not(.has-track) #pitch-control{ left:calc(var(--panel-w, 0px) + 30px); }
     html body:not(.has-track) #pitch-tooltip{ left:calc(var(--panel-w, 0px) + 38px + var(--ctl)); }
     /* nom de la trace à droite de la pastille météo (la météo reste au-dessus de l'assiette) */
-    html #track-title-badge{ left:calc(var(--panel-w, 0px) + 18px + var(--ctl)); transform:none; max-width:calc(100vw - var(--panel-w, 0px) - 2 * var(--ctl) - 44px); }
+    html #track-title-badge{ left:calc(var(--panel-w, 0px) + 26px + 2 * var(--ctl)); transform:none; max-width:calc(100vw - var(--panel-w, 0px) - 3 * var(--ctl) - 52px); }
   }
   /* tablette, téléphone, fenêtre étroite : un seul bouton « Outils » (menu déroulant) au lieu des 5 boutons de l'en-tête */
   @media (pointer: coarse), (max-width: 760px), (max-width: 1024px) and (orientation: portrait){
@@ -868,9 +916,10 @@
       border-top:1px solid var(--panel-border);
     }
     #resize-handle{ display:none; }
-    #weather-bar{ top:10px; left:10px; right:auto; max-width:calc(100vw - 76px); }
-    /* nom de la trace tout en haut, entre la météo (gauche) et la colonne zoom (droite) */
-    #track-title-badge{ top:16px; max-width:calc(100vw - 2 * (10px + var(--ctl) + 8px)); }
+    #search-box{ left:10px; }
+    #weather-bar{ top:10px; left:calc(18px + var(--ctl)); right:auto; max-width:calc(100vw - 84px - var(--ctl)); }
+    /* nom de la trace tout en haut, entre la recherche et la météo (gauche) et la colonne zoom (droite) */
+    #track-title-badge{ top:16px; left:calc(50vw + (8px + var(--ctl)) / 2); max-width:calc(100vw - 3 * var(--ctl) - 44px); }
     #pitch-control{ bottom:calc(var(--panel-h, 0px) + 34px); }
     /* l'info-bulle suit la barre : centrée sur sa hauteur, au-dessus du panneau (elle restait à 40 px du bas de l'écran) */
     #pitch-tooltip{ bottom:calc(var(--panel-h, 0px) + 34px + var(--pitch-h, 130px) / 2); }
@@ -1055,6 +1104,14 @@
     </select>
   </div>
 
+  <div id="search-box" class="floatable" role="search">
+    <div class="search-row">
+      <button id="search-toggle" type="button" data-i18n-title="search" title="Rechercher un lieu" aria-label="Rechercher un lieu" aria-expanded="false" aria-controls="search-input"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/></svg></button>
+      <input type="text" id="search-input" data-i18n-ph="search.ph" placeholder="Lieu, adresse… puis Entrée" aria-label="Lieu, adresse" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    </div>
+    <div id="search-results" aria-live="polite"></div>
+  </div>
+
   <div id="weather-bar" class="floatable collapsed" hidden>
     <button id="weather-toggle" class="wb-toggle" type="button" aria-expanded="false"><span id="weather-toggle-icon">🌤️</span></button>
     <span id="weather-place" class="wb-place" hidden><img class="wb-pin" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAr/0lEQVR42t19eZhcZZX375z3vbe6estGgguo4MhAQHAIAsrS3SS9plkcv46DiqiMGy4z+g3qp6OVZkaZwWVGxxkFZ5RxxfQgEOglnZDuVmSTgBsIis6g7EuSXqvq3vc95/vj1q2u6ix0Oh30++p5+snzdKqr3nv28zvnPYfwR/ZSgKA5wugoAwCam4WoVxb0WQrCaJMBADy9StHTJ0TQP6bnpT8KoisIfT2MlU8RtYy5Pf+/yeK2cDny5jDArABhGRS1UAk9lAxTDOXIQaZtwM8C/DSk5mlq6Zva87NyjNFRPhjG/n/DAN3UYwCANvT58u9yOUbbjmPgdA2EXi0iJzDoKFFdyUwNCBkwBDDtoToQBZxAInFM+oyAfs9ED3jSew3bHRD6GbXcuHsPDWke838ozaA/iLSPNplKSd+5dd2SZWF4JpTXQ+VsERzLdYEBAfAJUeEV6hUKFQCakItmiUaaPIsSM4NgGLAEWE6eMhIg9k8C9GMQtsCY7XT25vtnz9VjgNX6fGvF88aAxLb3MFEi7QoQRtavBeGNItrOGfsiWEoIVfQQVQ+QlghLUCKi+Z1XUwaRCjRlkhoOmJAxABNkOvYgupMNvgUTXkdnXP9UWSt7nj9G0PNlalIzoze8tgHLlr8Jir+EpTWwDBQ8JPYCkADKICKqOFuZoIn+aEnS9zQZqRaACIo9GKYKTZnCBIusSTRkxj0twCaG/ju1DPxklhGH3mnToTU3OQZ6lQiqX2+qwdENl4jiQ5w1RyMSSMGViA5TSaxKQoGUGGRgK2w/JzQuP0FKItHkxyc/IiJQktL70r+cZSpUoABbNqi1kLzzADa52H8m0zp0b2qaUq39f4oBOtJkUzuvY+vfBKWPIWtWo+AhkfcAiIi4iuhQAQFs2CBjEoJ7hcw4BfAMFE8zY6cIJpl0EqACSAUCK0RZAA0AlgO6CqBVnDE1CDlhUNFDIlEAHqRMmPvd8ESwVB9ACs4xcA3i4t9R67bfqYKwMUfUu/hmiQ6J1FOvEqC6rftkCfBZzpgWRAIpOg8CVT081JelMGsTCc77XYDeA6LbwbgH0AcQR49R67bxeTK/BrZhFYrychg6CcDpUJwOSy9FxiTMKHopuSKu1j71RGSoIQAK7lkINlJL/5fmCtUfJQPSA2quyaK5/hNgfBSBCWU63lPiE8Iz11qCYUjePcugIZBeN+X4toZ1Nz251+/IgXF8T3LulU/Nnv/pVYqe1ZqavD3+bnN3LRp1DRTrRXEeh3xcyf5DvLq9mEHHlizqLDDjhjHjL6Wuod8sNhNosYlfuLnruEw9/ztq7Wt1IipLFMpmWoUA4vqAEAsgeiuAbyIIb0gjkXI+0DzKaF6lwL4Ju89QdyMIx/cQVj5FeHqVVuUad68JkH9BEzy9WVRfx7W2ETMO3oknIk4DgNQ0cb21iOVZxHIprR3YpLkcY+P8z3NIGZBmsbShz7utnW8wGXMVLC+RKedAs1KV2niuDUzJUfYD8jlqHhiZm5gdiuhjX9m2/rD7JXB6iRAu5aw9TCdjKNQTZoVGVT3bkl8q+M/QOf0fTs3twYardNAPhRwR9Yq7petvTdb+HYoekkhS9QMExqDGAAV3K5xcTusGt/6hslEFCJt6uDIL11vPexFi/xEQvQchB4nZnPUPqqogCC/JGEzFNyHv30xdQxOVIfbzyoCE+EnE7bevv4obgnfKeOShykkYn0g9kwoaQiN5/ygrPkEtN3+97Kz77qeDOfyhyMyj4c5TgpA/i6xtwlQMLypc4btIEaMxCJB398xM5s+rO3f7owfDBDoY4mNjjtB09zfRELwR41EsClshMbNqG/lrUIw+Qu1bn6o0WYuTXVekXovICDey/q+J8Sm2XCsz3hHBlt8r6rghsIjk14Xdxfbs+Vv/e6FMoAUdtOTgZMX0f3FjeIHsjmIiBLMHhONaY+F1F0QvpZb+aw82jKu04fuClstI50HA2FXJ40DHiVJrv8ZZs0Ym4jlMgON6ayXyvynuiltqXzf8+4UwgRZCBNrQ53V75/fQkNmwV+I3BhYF9zMU4jdQx/ADCdC1MMeaEOR+2ls2WnLaBkcvUzrl6nhf0dlC/Es5pN50eharVlyFrL1IJiMPrfALs0x4gKe0hboHnjhQx0wLOZTf1vmvvDRzqeyaQ3yF4yWBlWk3yE8XL6QN28YXKvWqOcZGIM0+9Y6ORhTt6RA9TRSvhMpLGLQciqD0tNMgepxJfw2mu2H4Tjrrpvuq0E7qE8L8GVEp0W571ydN1vYi77x4VDOhMbAyE9/DcXw2bntt/kBCVDpgiRju+AiWZv5BJuKYMJf4ocVU/C2M9V9MvZCFqGQaoZSjk1u6XgvDbwXQhYBeDFuCFpwkWXP6mEwJdGESEstMLCDaoYRvm0L8TeoY3rmQ0DHxdwmKq9s634us/ZIUvUcVE9Tx0tBiIrqR1g1eoCNNFi1jfj7MpgORhHhLx+tsQ/h9yTsHqYrxE8mfjP7DrB38S80loBf14oBssOZyXJb47evXwCAH0LmoMUDeQ2JxAEoMVWYCS4rKKQTQMqJKRCHVGCBgoOAf9apfND/1X6C/GiouRCv1qjUBvWtHrMOdf4n64KvIeyeiZRqQIsbSMJCdxX807YMfne930HxMAVGv6Nb1RyPAPQAaJBaksIIKHC8NLCbdt2ht/0ULhXFTJusXOjJyIl/OzB9EyIFMOQU0Bog5YIsak5zaKRD5RAuABFbOlP4vFmjBQ1UjAMSBCVBrgby7F3l9N3X037UgJty9JqBTdsRuuONvzJLMZ2QydoQKxww4rrMWE9GfU/vQ9fOxADSvyKMHwPbpW5G1p8t0XE6yVNRzY2hkOr6Fn61r3x8WMy/iD7a/DLXBtai1p2E8UlF1IDDXWANDkLx7jEG3gnA7vDwIyJMAFZIn4aVe6CjDOFmgZzPRyaizjGkH8RJDibjWWBGNtOjeb1uHrl4I1Jxqgt/a+Q+8JPyIjM9GR6oqHDJEsIvZvRJnb3kCG0H7swTPwYDkgDrccTmW1XxCdkWOuPRlosK1lhHLLwH7WjTfOP5cX7Zf4g+1nYRseDNCPkKm4lgBNqExCBko+NtB9CXEhf55I6K3rD8JBheL4u2ctUtkMhIoCRsY1AckE1GvaR3ceKCakFTyknzBb+36LjcGfyET0axQqnpuCI2MR5tN++D5z6UF9JyE2b5+DSzdKU4AARNAqlAEpEw0hXx0GnUMP7Agh1syb8XB9uNtrR1j5hWS9w6kxPWBQdH/3qt+zLYMfKsq9CznAqtnNa3vfiqjoxUOUEfaXyYc9HLAb0HBQ7x4ECkvCS12FT9ObYOfPmAmlCAY7NhRgwm9GyEfJ3knZbOsSBK1KXchreu/dn+02S8D0LNaZdtdt3FtcJrMzJoeAhzqrMVu9wbqHNi0IHtactRo7l4u0Ds54KPLxG8IjeRdP4/nL6Hztz+ZRiJzc4lyRo49s+E0KSsXhW7pfKNYczUDdRJ5DyblWmsxEV1I7UPXHqgAlQV0a8efIWPvgBOThqcKFQSG4ORxrpPjMHja1L5CU95nyLmhz/ttd76VG8PTZMa5ShVDQ2BlMv7PhRIfAHB8D1EvRJx8g2vt0TLjHQBwQ2gwHX/VNPd30/nbn9SRJksEJerzRFDNgXWkyWoOnPx+9kc39RjVHqMKIuqVpDaRvJ/WDn6H89IGwjgFxkCUpOBFMuY/9Jb2P8WGPkmSvnkmUBv6vI40WWoduhcF90nUB4ZLERqBGEXx3BC8CBN0WRLZ9fC8NKAsVcOttWKCX3LAR0jslUCsgCBggpfHmYLjMfqqiYXg4mXp2dL+LizPfkV2Rw5Q4sbQYCr+Hq0d+IuUGJUx+1wpTZKzbB1CJ1gR76ZjhopzzdvcCEaHO5pQY4fhxUisyokw/dC0DZ59wDlCqdMDG/tUzuxMLEU+9gQyqlC2pFDMQHAs1vY/trey5p5cGW0yRFBP5h3cGBwpkfjZEqIqh0zs8EFquXE3jr+fDpj4OTB6+kR/9LpVYu0VmI4FADhrjUzHP8Xvpt+aZMG9ZeJr4neINvR5Heg4Qse6L9PR7hGZ4V/BFX8tM/7XeMQ8oKPrb9AfdF+kV60JiHqlXF8AQKfsiPXuNQG1DY1hxr0HNdaAQTLlHC8Jz9Jbui4k6pWRkSZ7ADCCoi/Jd9jwe+HFc0IQJQKJU0G9rRfVy4ig2Hg/7VcDqqSfgwc45BdLLEoAq6rnusBgOh6h1sFzFor+lTPqbZ1XojG8TMbjGAzDAXvk5VRqH/hJVRtLBeyt29f/bxj6OLJmGeK95AEhJz0/Bf9TLsgHqH3gB3NNZDmMHO7czA3BuTIZx5y1VgruId5VfwJ6+mJQibjzdsqlaHFrx9VozLwjBe5UoTAEADMcxcehY/gR5KojRd6r9JvgzdwYHCGRl3IrBxHBicDiwwcD+VLLmNMfrl8G0CWYdgoAXB+wFPyXqX3gJ6n/qcpD+npYt6//DhqDz8LrMhmPIpmJI0iJ8IYhkahMu6IfjxwbOgm1vF2H2y9MALVZTcCyo0UVxEYuk6KPYMii4D3XB6/AsulOIihGmswBPdjGvqRcE2ZzmHETMIkJIgLBq+d6WyfGvpsARXMT79sENY8ljkX0/UhaOGahhvqAUZDrqWXw7gUXINJO5Ui7UR8sl1g8GQow7SaY7acTTL551kaWkFdZMv1VLAkvlF1RLF48Z0zI9UEoolMSy/9I7B8lBnFDkDGGrMw4J7EysuG34y0dbbShz1f1ofb1MK3d8iAify3XByQED0CF9G3lAv+BQMq9EIw2GWq6/nFx+lWut1SGTAiMvFdAL9a7u2upZcxpheXhKgdHUGj2DK61x0vBaRrXMoFR9BIrXaEHU8acfbDzACiYPNVZQOR6WnfTk+jrmcWCZsO8N/Gy8G2yqxgDyqWa8m9QcG9jomM5kmNZ3J9SYE6SafdZMeQ4NBZOPVSJA/6GjnQfhp4+qQxbVUFs+d9Q8MpQi4InBjXr1gtW0IY+PzfEfW7hGks0i+ifZMpNc6oFAEvkheuDF2Nc1wNApYbt4YTF01sRsJY61pL2kVrLEvmRsL1/BzS3oDJi2Yne1pMV0deg6AkKA68A9DpVlBMpVRB6+kRHeuoF9I/IO4WAuNYaifyPoXQ6tQxcQ+v6H6WuoSK1b52ms2/6mTmn/zIWvw6kuzkklqKPuCE8HN5/LPGNs3XgpHlxeocU/W8QWiNOHbJ2CTQ+JdW+A9aCvh6mdf2PwvnrUFehBUkTsYroRXM1jKuIs3XdEga6kXcEwKSxFghQ5qsUmL04ccCvXCJRM5NHgelFEokyw8q0K8xEuJcIitExqfRFcFPncWP4Yom844AMInmaC+58arn5Gb17TaCaREfJT471Fz0hnTM05ovuUoSGAWJMxyqKi3Sgo5FoVrJ1U4+hljHHjNuRYQBwCAgw+md79BwdoKAx2a+g6BPLkbwM8p4AbdYfdKys1LDSG1Juh82oDw5LuhoSyIEDY2QqftLw1GDiRMYWVsvtuz9tHz+as5YAOIQGAB6unWp4fG/wtQDdSVsuedRZ8pF+kTq3PJ7G9NWJWK/ghL5YtcfYti3flen4F1xjrETqOWsPg8WrqyS7RGCvdG/Z2CgggmMW3OGQWoZ1a+6UgvwMNYZVVYhA4sVzQ9CAAq+r9IfJYUaTwwhRF5i0ovPYI2sAon5qGZtKwq0FFr/TByY6LEGUIDAEEB6hDX1ecxVZaMpkolfACYE0wIxTw9KvCsJvj5Z9xuWjqeTSADIMEBwCVjAdWyXZzavSfuuHS2aQIQomHL4QR1wdSfYKMzYhZKSmPDFDpGB0V34/p+CVbuoxUG1CJARomngxnIJJrtNF6qIzQKb8SUxgaIJuHp9oiCYBb9rTXwdREMhIJHEe7lkiKO7re07iMOl/l0WFQF5pWbVGpmqmk6VcgiCAqDYAAO5bvTAGNJeiOKKbMeMEVDLlSSBDgJ6pAx2Z1Byyao4J0GJj/hUw+BMtehARJ6k0s8zE44jljiQx6VuE7mD1lQYTSVdzlRSXIxClPJigUM+Wg2wQLFGAsDH3nHbYC62YIzLFvUsEhUhuI2ip1f2g2mWIekUBwrO1v5BYfsUZQ5q0Y7JEojB8JAKsTs1huY0jE/iTuTYwqiUCkQoyBgDuoY7hnZrL8aJ0ril2JRKnBFGI4rDEDfVVxf+lNz8MQwqlGHWWEPNrEjOzn0CgeVXiE1Rb4UqmxSuMyEOVqp+aIsu6KslWKWEAY6JSIxf0GmlK86Q7qs0QPGotgei09AyzDyJ0UqmSO3sDxRIA3JYcfKHRz5wcgPj3iARQWMQKqL5Et7TWEVVI/mw4uh1MiUmMBEL6Ad3UY/D0Kq3KbmdzmZCoz8dDbS1ca8+WfOyZKZBplweFd5a4K5VgmgheXpJ8BROg9NjBREFV5yG6Y2+/F6WTZ8PQlDCMV8Lr7DUfUoJXMNM9ADB6sKcpSfjkDP1WIplgwyxOhC2vQhi8oipULYWjBsH3ZSrOs2ErBe+4PjheVsx8kTb0+TS71ZEmW4anN/RFOtBxBNcEX4cqIPCoCwiiw9S2+bFyspk2biU8eDWS3JRKvuMXB63lJZoakZ+i4FEO6Ukp+S49LnnOZuE0AhHF0XBSBugIZJKbKf7BRAGaD64LmKCay3HjeTc/A+hPS+YtMS2CluRAo+VuCt3UY6ht82Ms+kU0BgxVlenYc9ZcqqPrv6Mj5/4Jbejz1DLmqGXMUS9ER9d3odb8gC2/VIpe2DCj6IXZXF4ZRKT1Ah1qWw7oqSh6AEmkBZjbq5zpQQgbNPtbifwUW0qqiCCCE0DpZTrQkaHeXknMypk/XQbgBXAJkKoKJUNQwS5M1DyaAE69B2//S2aMifsRlOgRCSDyxiTJG5PKh1DNMerqe2U8+hk3hgG8ikzHgoy5UMT/XLd1bfFbu/5Zt3Ve5bd37YDhfjAdJXnnQSRYElpf9J+gdTffU9lrhNEmowAhsOu4PlgqTmIODYuTh2Amf5ZEYgfRdp6yuu3EZ0D0GAwjvfmWRJW6CoE9fDYM1Xg5Aw0QnYXfLIOAJ3DBjeNzy30LfqUENnwdplwMIJS8E2SDUzDccXYq+eXv29gLem1fnmPXjaJ7gJeGAUAiU3HEQA1qbRs3Bn+FhvCdHJqTpei8FH1ETIaXhgF2Fq6ybYOf3gM8LJkfEb00yfRJUGPARDdRy5g7YDR0L/lIUrHrFag+Vcp3khqBqCIwIYyunGWA1eUImUWglFhDhSEw4enUdCxGDlA2LS03PSROhrjeEohiMEGUevf6fs0xdQz/Hs9ETZhxN3K9tVwXhAAg03EsE3FBJuOi5J1ny4Ybw5ACzvvdxY9Q6+C7VXOMDX3VVTXqFd3e0cRZ24SZ2DMhwIzz8PT1gzY/FSXXku19MunWS4IbJhUEDKhfUaEBWpeEYqqV+I9Adx90SLaPl4d+WiMBk1qZiT03Bk16y/rzEpykopJFvaK5HNPrtz5Fzf0XoCCvQ+y3CtEUZ23ADUEN19kMh8aI4jEU3VWI3Cl23eCVaYlxb8UVcXQFiCAKj7qAJZYBau//xWLceqmMolj1mcp8RBSlMQu8FEi7ulTrSvCAltNmInDa9NSzeIRPoxdq67vDb+ncTEvC8zAZRXDKovIPeveaQfRBEkdZGkjQ2yuzlbGbbwBwg962/sVweiwK/nBAYxAe5rx/gLqGJiok3e+tcuW2dPwFNwavkcnYg8ii6IUtLq/CrBbpJYqJ6rEWpGAAIvWzDCAOyhefq/5YpRIrWrRXz+ok5t8uH5aia4OhUPLO89LwOP/sqvfbDX2f15EmC8yWElNm6KYeg/tWK72291EAj+6tPIiNq5U2zCU+CFitOtJTLzJ9JYrJnWFuCEJMRN+i1oMoNO0PEjGY2auXIApnGfA8v4h6JWkV2fKgDnf9E5aG/0fGi16mnVCGe3Wk/fto3vLw3sxBuVyZXldNE6bypY19EHC0yVBLr9OtnTleEh4p43EMy1Zm4hlm+tuUQYv9rCL76P0pvWwJ9/V7jXFSIKl51eJfnmse86o5xo/uvQKT0Zs4Y46Uojiut/UyJV8xhA4dGTUJKr2PAkgZUZtHG0xLn9NtbaciNB/EVOyhIK4L2O8u/CO1DT2cmKfeQ3FfrWavDS3KUlEPoOlSr/1sFqwKBtVWIYeLqgVQ9N1PdObmSSf4AAImpnKbSLsb6ngPtYw5PYA2kX327pS6MQTmahgy4iGcNUYmogdNkL8y6UHqOyTTUZi4dg/hVgCQqT0YoJWOQAFJZi+gqgdzMZlQiniC1oEbZdJdh4bAqgIy7YRqzJW6df3R1DLmDqRjbZ/AWFz7YW4MT5Jp70DKMESs9D5qGSug78D7m+ZtgqArqj6ZEhASSEC/5ME4nkAs4PSqviLBgYDlqc0+ZA5hY59qDswZ/37MuJ0mQwynnkNTL5BrVEGjo6OsC7pQmGNqGXPFgY4TUWM+iWRkQtL+OBV/jVr7t6kuvuOtzCUYODxJcDVNcRlOAaadswyIsFO85IkJZczCK6C6Skd66mejiEOgBb0QHN9D1LTlcR+79yFjE/x22jlemjnLb+34WMsCstOkp+h+0pEma0O+BoYz4iCcYSNT7hE06gcPpekhSkJnUbwwoSVIATVMJEWvEH1mlgFHNj4LomfSlBkEqBcI4zC4qRclkpo7ZKNt0kZX27bluzIZbeLGwEIBmYw81ZjeaMv6NXs0WM2nNLihz0ucvZwbgz+TaeeYQAiYWOQ9dPrQxKEyPWVh7V+/VKEvTEDO0jclnXK7gPjJUqIGohP6IgCPwCagUXIHQD1nAwNDrzhU2fBcnEg1x+z9e2TaPcIZNvAQZjaB1a/pL3rC+Wpi2vGg29rP4hr7UZlMTA8aAyvT0VepdfDmyg68xX+VhDUjRxjDS9UrkrtkCcYGxSPUum1cFcQV1flfws5iFuWCjOBVi1WgeE5T1Hc/UcfwTo79JbBEzEQy4x0aghPlsenP04Y+X+6u25/09axWvfW8BrC9RkEED+WssZiMH+KVPjE9C+3umJcwlYpXTCeg1lC5ygiSkpA/WMpIuRxdeNF759Zz4BUCfXVVRetQMiHtuW8fGsa0/zwabBKCTsSOG+x7dajzguc0RaWuBMzE/4I6e7QWvIMBQVUg/BZ61dbpQxn1zAmBzkgCy4r5dgwwcG+KMJQrYsbQPdXNRMSl0uGpurm7dkHtegtN0Db1GATTH5HJ+B6uM9YLIEVRyfDVuuV1q3BfEjntDYagljHnBrs2oDG4GJNxcumjMTRS9FdS6823H1rTU/0MAm1GJKjqMokEMOauVKi5XL2R6D4p+Gdhk44IIpBEXrjGvhBZPTVJyHr4kGtBCsC1jDmGeQu8FkwAQiSes3YluPjv1AuZ22WcMKRPdPi8F1ENfRlFLyIA11krE9GP2c58Qjf1mENqetLQl6BYMnMcWz4ORa9VXSZ5txuB3pMWnTgphueYWreNM9FdyV1blbLNyjCE9Nznww/sYYrW3nSfn/GXoTTEVSZjhyXBuTrc+b49suTmpuTByV3DNWa5FFU4IILzefa4OL0jcMhNT2r/jbSj1rKkbS5plwnRDjqrf1fKKK78Iw8MljoDSh0Myih4sOJ83dQTouXQSY/mwKqlInsaxdz9zsB2DH5JxqPruSGwUAWmnZcMf6440HFi6g/Klz62dH4YS8PW0rQuoM4aPyMforaBX+rd7wzQs1rTzz9k5rRU9RPg9aUCPJWDGkNg1YFKmicSNNoswBic0hBNOccEk9RkiKXohWvty8GTzVBsVSzeHE3NgdHcxKVpJoLevjmq3Bvrph6DmplLZMa9mmvMi6XgHdfZMMzIf+rd7zx1x44dOGXDjli3rF+DLP19MtEE4MbAYjz+L9s5+JX0s8qusSJcBQBsOLAhHvs3P72i2zpWw5pXS95pOvqMCQYzsYfS4GymPFbRKZADUy/Eb+26nWvt6RWXzVxykS3aZFoH37AYmLnmcozjq6dl6dj5Rzp1p7DX0wE6nrPmGJmKv2faBj8BAPFwx1qbDbYhEidewUsDK7uKnzPtQ3+jm7trpU5+zBmzWvIu5oyx8PoIYE9E86smcPv9GRSmr4UhAvQHEL4DK7M/oRNmp6svynOl02SGOz/PS8MPprfoFeo5a1lm3F2mdfD0lNalykD1H7utXR8wjcEXyveckskXENJCVPSrazq2PHwwQ0yr7n+NtL/MU/DnRvV8UazhGlOXDmtFLMmgjcmondqHhgHAb+ncyMszOdkVORgQZ61x08UWVl7LyzN/Kzsjx4aAGraYdG3UUZpLN9x5JVbWXIZpl3xm0QNOHwFjFIY2wU0Olu8TVxBnQdnvnR0NMsUPkeWVGouWusyTGUpT7lJa2//lyntrPNd2GTLfw1Q8WXHDg0TUc32QDdn8NRF0oV1yqrmkD6m/8xg/1v0fIPtzkzWfQ8hns2idzLiiTMRFmY4FTgFLkICv17G2IzUHNu2DGzFRHOEGa+FVtejB4H4QfVTGo8SENFgrU+5T1DG4VRWk27vOx4qay7ArguS9k4m4IEWJQTgCNfbNMLxZuOEeN9L9NkVygW5BTQjp/boJegs3BCs19rMt/oaMTMUTcOF1aZhakRbMZqK6qcfQupueFNE5NzxgMOUUAd6uY+0vRPOY31scPj/7uP6v0WB2cI15O5zWy0RclBnnETK4Ichwvc2ACAJ9FOPxDzljbkAcvDDpkACB9S1S8Ds5w6xOhA3XMsNCVLjeWkzEP+K2gU8kV1WhELwAkYyI6u/YkOXGoIbrbVDCmiKZjmMmeqWpNV+T0e7RmZu7Xkq9vXIgz5febdPN3bWG6X+j4JOKdinHRZ0lFmyi9uufqurOwz6qZSz0BRScpElZcsFAPdcFDVKgTyY9Oz10oMT3Wzo+i2XhPyHWehmPIhgCNwYZDtiI0/sxHX8FBX8hGz6el/Ax1DpwNp1x05toXf9daepOLUOPcKzvQGgYRF5ERUSFA4ZEfgYkFxOR4p3dya31dQNX0WtuPIddvBoBXuWn3KWS998X4GluCEKuDQIpeifjUcxZc3amjrbrWPsLsRE6byaMNhnq7RWflfeiMXhZ5e1SJjAKTiJPX9pryL0vG+2HOwe5IeiQqWRGRKlepmzZQ+Ukah745XxaOGYv23V1oDEYxGQci6rhhpBRcE8C+Gbs0BfsrN0x1wnubaZohaP7Vz6s5lJ5tpiMtFkSMnYV305tg1+vGhy+lxv3yed0HwbWdgjejow5J5l3qkVeFmYwHl1LawcunI9jLjNpbccKOPMAGEslViICiao3DYGRCXezaRs4d2+fZ/ddSjOXa6wdadMqAaSigpADTPl/BtBeimX377BWprdvcBEDIqrKGUMouO/C4TJa1/9oZSAwG6KlIxDmzKFIoYrd+KCY6SM5a86FqGBXdMVc4lcSvjzhZHSU8fQqpZa+ZwB8G8C3dXv3G8D0ZRhdgslYRLRDR85fSi19uyvbY/YOOzQxtYw5fwZdwUvs8tLoGgYAwwQpinqSy/dJ571moZt6DLXefLsW4hu4PuQUzSMiI1OxR2PY5oY63zGvmm0Ja2LFMjhN2GmYXCzXpcRPO5zx9CpNpL13nxO3iJB0P2zoi8zagfNAdHIxcq+ktoGPaQ68r8Ehyef1KpqbBSufIh1psuUq28OTN0J0Fxsm9coA1QDF+qQO8hwjfVrGnA51tXCtvUQmK+cGwaEuMFyUTWHr0I/3pU17J17at7ONPiIF38mWrLjSzW8Qy4wTyvLndahthFqGH9q0qcds2JeqpvAF6U+R4U7MAFLwagP+jo52Xw3LX6IzNz+4t4erajlJa9Mbe0uWJR2gvfne8vt7+kQBxsZc9fygUrKZaEOvplqrWy9YoUH8eoA+BsZLpeAdZw1rQR5Fw0ueLEm/7DvsLMHesf8qpNR8S6WJwRYkBVeIjHx8fy0v++ZuqYvMb+ncyMsyOdldMS1L1XNtYKTg7mKePmN/O7o0B8ZGaH5710uyTPfC8jLJu5gNBagPIFNxxES3AhiG0dsh+BW1DDxxSOCO23qycIVXeO9OJeVzAD2Ha4PDk+UOPhnktDS0flf8Ltvaf/X+fMDszIuua9EQvKFqapbA8dLQ+t2FjbZtqHd/o9Fo/zXVHsZqGHliagfX2BOk4MpTxcuTEieiq826wXelQzD2G4Ju6Tobtfx9BGaFTEYCUEyEDNXapFQXCSTyEwAeBvArgB5ilf9xwo9Z+KdgdBeYpgFbAIwDQodot6Iuy5gqBKhlg7yvj2zYGBpdDuFVIDlSBC9nwjGieAUTHYnakuLnHcRJBAVxxgSoMZCJ6FOmdfBv9xdglIf3DXV81CzPXFE1Nw7qucYaFP39KMrJmGpw+xtiSPOJYKKhtlOD2vB2caLp2LJKJvjd0d/YtsHPpQfbbzQ01PYnyAafAdEFyJiECLHEAHkoLBuyCDkZwpF6qFJmLJEoSAtQipk0AuCSiRbEgAYAGSiybCjYY9+Y14TBybKgdCJKhtJFPgX/G0T+49Q6+L39Er8kaPFg+/m2IbwBRXGiaiipuigTeQnIcBFnUOvNty94ZtweEMVQx0fN8porqk0RlJk8MmwxIxuorb9vPkwAAN3eeQbYXAxoJywfgYBLRPIQJwKFK19uKzXMp7tfyjuWaE6zkypESguAAF9CddOhI4YZFqFBuldGZlyRGXeC8S08MfVd2jA2NS+zM9BxutSZW1hQI06paorustBiVyFHbUOXz2ea2PwGt6ax99auzdwYnCvjcRUTYKBsWTHj/xd1DN6wXybkwEBudiRx4sROE6AZoqcDOBaKF3HWUumS4OyWvHRSrqb/Ypa+KUOYkg1LpuJ3ApT2Gkww4SEQ3esJPzDW/4jOHPrNfAC5MvGH2k6SbHALg1ZI5KVqfmpjYGUqGjLrBjvnOz13fgwobRHCmfc3wM7chYCPkbyrnB+qsAwOyPu8e6NtG+rTq9YEeNcOt68DJFELMNc56ZbWOoSZI0E4CqovFy8vAdPhEBwOYAmg9aXoLWRQIKoGIAFpxEQFUc0zYQLEzwB4AqSPAXgYTL9BzA/TnN0081kgUR53Nth+smSDIWaslIIX4nRKYsnux/I/8MEpWHfDzvmO8Jw/nJDa8G0dqxHaH0GwVOIKCVAVGCYOmFCIL6HWoa8lreR9ur+DVI2lH22W+aKsetWaAMfUG2RWEYpPKQA33+GB5dzlOb6vckaoDnW1oJa/D2CpFH3lnFBhywTGFKb9mdQ19LMDgbYPbHp6OkN6sL2Z64Ih9hqKE51VQ1UYUs5alkL89+acBMs/kAm15Yx1bhxflR3PQ1uPn/P3B7jOtnKPgLul6yIT8FchyEg0K/kiqmQp0f7puIs6t2w50CmSB95vOTtFvQs19gZ4tVVMKG3BS0Yau5t4gt9B59/05ELn+O9TMlPzX/Eki1HVqnzGTT0wr39315WctR/SvIeKyB7CVmPYT8Zvth1D317ICE86mAPqlo5zkbXXwWuw5+Ke0vTYovsdYv8+Wjd0U1n9/4DrY+ddLNqy/gSpoX/jrDlLJuYsblAVNgyEzMi7i6l18BsLnZ9KBysl8WB7u60P/gugesn7cnRUdk6hSQZvx/5r7OmTlfjPHwsjKjeoaq7JoqX+Q0LIsTW1ydDaOc9k2cCQoCBvpraB7x7MahZaDFXVobZTkQ36ENqXyGQ8lwlSao5i5P3THvpZs9t8mS7YPFlmxAE438Xr3yk5//tWazkkvqW7TYx+irP2FEw5iMzR6tJuHBGdkrx7Y9A+dNPBbtajxbKX0zed8+Kahuw3uC44R8YjKc0D4D0kp9ZC8v63rPovmMZ/Unf/rnKhvnmUMTomC6nJHhDR5y5z297dJAYfYqbzQChtVa00OVAoPC8JLIruAUz5N1LX0L2LsdaQFtN2ag6MpvWfQsAfhSqkIHO0obRNLywtdcu7R6D6DRC+Rc0Dv9wjNn96leK+1brQtYFzNy9VdWFsaa1DJuwSxTvYUCsChkzFyRydOYJDTIYaQiAff3/8yfgdSzcM71ysnZKLt0uyYr+ibuvsRGD+BVnzchmPFaRStRow2eOrHBiDrIFMxzGIRhjUh1C20hkDD++XmM/1mkPsKjS0mF8DxgUQ/XPUmKOQXIlSQKXK3KRnrA8MYsnDI0ctN39msVpYFp0Be/iF65uWYlnD3ynhfRQwZCa5mbjnDmF4ZlhkbTJ2eCaeYaJ7AdwK0B0I7M8R73qUWsYKB36W7sOg8nIQnQzVMwV4DVs+qrQTEhL7dNq52eNMGU5wo4LfgthfRq2DP6/MDRaLXoekPW8P0M1wLwKzFqKQvBMQtFojKrZbGzbIlNDQZJlzDOjjUDzCTI+J6lNQ7GJgGqR5gJwXtcZQVoSWMmElCC8QxZEAjuCAl6LG7GWp89wN25ps2AjYotYAefcQgI3U1P/tSsFabFoduo3ac1YW6lj360XxYQ75VADQGZeU7eYSYu46cyqtM09XmleioLqXJ0mBO6eAE4hTRcUY4X2uNc+YdFvqo1D9Inbv+jJdcNtkUlDKHbKLioe823mu2uro+vMEeA8E7VxnqbTivLx+ClQGmyuIBE1YQ/NTfdLSTTeiyiXNcxlcNn0ESNH/ioGrEReuodZbnl1sW/8HY8C+oF4d6z5ZFBdB9HwO+SgEnAxvKnqIqk8GhihBiUsww0L2XmppAoym9RK2zKgxCWw94/ICjDLxNdCJzamfeT6TxOeNAVVZZ2Xys7m7FktwJlS7IdoiitVcF3B5V1gsgJfZQstzaoESSuvTyVBiumypMpZUxJ5ioh97pkHDOkhn9f+2CiV9nrPz550BVaapYslOuViz9rxjvXenGsKp4nEigKNZsRIZY8tlyrTrbw9fkFzvL1fWRMcZ+L2AHmSmu0FyJwz9hM5Kkr/yOfrup0OxxfuPmgHPlZ1WJUwcHo6ADofXlR6ywhBq4akWpIEHYADnlQqGNQ/wbhDtBOmTAD1BLTc/sy/m/yEgkD86BuwBM2tudkL7IsES1bvH/jCSvq/X/wUHdIZBv3UT1QAAAABJRU5ErkJggg==" alt=""><span id="weather-place-name"></span></span>
@@ -1181,7 +1238,7 @@
 
     <div class="panel-footer">
       <p class="attribution" id="panel-credits" data-i18n="attribution" hidden>Imagerie © Esri, Maxar, Earthstar Geographics · Relief © AWS Open Data Terrain Tiles / Mapzen · Fond de carte © OpenStreetMap contributors, SRTM · Style © OpenTopoMap (CC-BY-SA) · © IGN Belgique (CartoWeb.be) · © IGN France · © ACT Luxembourg (geoportail.lu) · © CyclOSM · Sentiers © Waymarked Trails (CC-BY-SA) · Chasse © SPW – DNF · Météo © Open-Meteo.com (CC-BY 4.0) · Météo (couche) © OpenWeatherMap · Noms de lieux © OpenStreetMap contributors (Nominatim)</p>
-      <p class="version-line"><button class="credits-btn" id="btnCredits" type="button" data-i18n-title="credits" title="Crédits" aria-label="Crédits" aria-expanded="false" aria-controls="panel-credits">i</button> v1.5.28 · © A.Legat</p>
+      <p class="version-line"><button class="credits-btn" id="btnCredits" type="button" data-i18n-title="credits" title="Crédits" aria-label="Crédits" aria-expanded="false" aria-controls="panel-credits">i</button> v1.5.29 · © A.Legat</p>
     </div>
   </aside>
   <div class="map-menu maplibregl-ctrl" id="menu-map">
@@ -1376,6 +1433,7 @@
         <li>Languette <b>‹</b> au bord du panneau, à mi-hauteur : masque le panneau pour ne voir que la carte (<b>›</b> le réaffiche)</li>
         <li><b>Icônes flottantes</b> : glissez la barre météo, les boutons + / −, la boussole, la barre d'inclinaison (par sa poignée en pointillés) la boîte de coordonnées ou l'échelle où vous voulez dans la carte ; elles reprennent leur place d'origine à chaque démarrage</li>
         <li>Barre verticale en bas à droite : inclinaison de 0° à 70°</li>
+        <li><b>Loupe</b> (en haut à gauche de la carte) : recherche d'un lieu ou d'une adresse, à valider par Entrée ; Entrée sur le champ vide recentre sur votre position</li>
         <li>Bouton Street View (sous la boussole) puis clic sur la carte : ouvre Google Street View à cet endroit dans un nouvel onglet</li>
       </ul>
       <div class="help-sub">Charger un GPX</div>
@@ -1476,7 +1534,7 @@
           <li><b>Zoom</b> : boutons <b>+</b> / <b>−</b> translucides en haut à droite (avec la boussole sous eux), ou molette / pincement.</li>
           <li><b>Icônes flottantes</b> : la barre lieu + météo, les boutons + / −, la boussole, la barre d'inclinaison (glissez-la par sa poignée en pointillés, en haut) la boîte de coordonnées et l'échelle se déplacent <b>librement</b> dans la zone de la carte : glissez-les à la souris ou au doigt. Elles ne sortent jamais de la carte ni ne passent sous le panneau ; au démarrage, elles reprennent toujours leur place d'origine, alignées. Le bouton « Remettre les icônes de la carte à leur place » de l'aide rapide (en tête de cette fenêtre) rétablit la disposition d'origine. Dans les <b>Options</b>, « Icônes flottantes : Non » les fixe à leur place d'origine (vos positions sont gardées pour quand vous repassez à « Oui »).</li>
           <li><b>Coordonnées du curseur</b> : cliquez sur l'icône épingle en bas de la carte, à côté de l'échelle ; elle se déplie et affiche la position sous le curseur (dernier appui sur écran tactile). La liste choisit le système : <b>WGS84</b> (latitude, longitude), <b>Lambert 72</b> ou <b>Lambert 2008</b> (X, Y en mètres). Le choix est mémorisé. Sans connexion, les conversions Lambert peuvent être indisponibles et seul le WGS84 s'affiche.</li>
-          <li>La navigation est limitée à la vue générale de la trace agrandie ×4, pour éviter de charger des tuiles inutiles.</li>
+          <li>La navigation est limitée à la vue générale de la trace agrandie ×4, pour éviter de charger des tuiles inutiles ; une recherche de lieu l'élargit jusqu'à l'endroit choisi.</li>
           <li><b>Panneau</b> : la poignée verticale à son bord droit le redimensionne (largeur mémorisée). Sur écran étroit (760 px ou moins, sauf téléphone en paysage) ou tablette en portrait, il passe sous la carte.</li>
           <li><b>Menu Outils</b> (bouton à trois traits, en haut du panneau) : sur tablette, téléphone ou fenêtre étroite, il regroupe les boutons de l'en-tête — The-GPX-Box, options, traces OpenStreetMap, langue et aide.</li>
           <li><b>Options</b> (bouton engrenage en haut du panneau) : <b>couleur</b> de la trace (<b>Auto</b> l'adapte au fond de carte), <b>épaisseur</b>, <b>langue</b> (Français / English), <b>thème</b> <b>Foncé</b>, <b>Gris</b> ou <b>Clair</b> de l'interface, <b>icônes flottantes</b> (déplaçables ou fixes) et <b>alertes du suivi GPS</b> par défaut (avec « Proposer au lancement » Oui / Non). Ces choix sont mémorisés.</li>
@@ -1492,6 +1550,10 @@
           <li class="doc-note">Il s'agit de la météo actuelle du lieu, pas de celle du jour où la trace a été enregistrée.</li>
         </ul>
 
+        <h3>Recherche de lieu</h3>
+        <ul>
+          <li>Loupe en haut à gauche de la carte : tapez un lieu ou une adresse puis <kbd>Entrée</kbd> (ou la loupe), et choisissez dans la liste. Un point bleu marque l'endroit ; videz le champ pour l'effacer. <kbd>Entrée</kbd> sur le champ vide recentre sur votre position. Une lecture avec suivi est mise en pause.</li>
+        </ul>
         <h3>Google Street View</h3>
         <ul>
           <li>Activer le bouton Street View dans la carte, sous la boussole (déplaçable comme les autres icônes), puis cliquer sur la carte : Google Street View s'ouvre dans un nouvel onglet, au plus près de l'endroit cliqué. <kbd>Échap</kbd> ou un nouveau clic sur le bouton annule.</li>
@@ -1513,7 +1575,7 @@
         </ul>
 
         <h3>Confidentialité</h3>
-        <p>Le fichier GPX est lu localement et n'est téléversé que si vous l'envoyez vous-même sur OpenStreetMap. Sont transmis : les coordonnées des tuiles aux fournisseurs de fonds de carte, et la latitude/longitude du point courant (ou de votre appareil, si vous autorisez la géolocalisation et qu'aucune trace n'est chargée) à Nominatim et Open-Meteo. L'API gratuite d'Open-Meteo est réservée à un usage non commercial. Le mode Street View transmet les coordonnées cliquées à Google. La couche météo charge ses tuiles chez OpenWeatherMap avec votre clé API, gardée uniquement dans ce navigateur.</p>
+        <p>Le fichier GPX est lu localement et n'est téléversé que si vous l'envoyez vous-même sur OpenStreetMap. Sont transmis : les coordonnées des tuiles aux fournisseurs de fonds de carte, et la latitude/longitude du point courant (ou de votre appareil, si vous autorisez la géolocalisation et qu'aucune trace n'est chargée) à Nominatim et Open-Meteo, ainsi que le texte de vos recherches de lieu à Nominatim. L'API gratuite d'Open-Meteo est réservée à un usage non commercial. Le mode Street View transmet les coordonnées cliquées à Google. La couche météo charge ses tuiles chez OpenWeatherMap avec votre clé API, gardée uniquement dans ce navigateur.</p>
 
         <h3>Dépannage</h3>
         <ul>
@@ -1541,6 +1603,7 @@
         <li><b>‹</b> tab on the panel edge, half-way down: hides the panel to show the map only (<b>›</b> brings it back)</li>
         <li><b>Floating icons</b>: drag the weather bar, the + / − buttons, the compass, the tilt bar (by its dotted handle), the coordinates box or the scale anywhere in the map; they return to their original place at each start</li>
         <li>Vertical bar at the bottom right: tilt from 0° to 70°</li>
+        <li><b>Magnifier</b> (top left of the map): search for a place or an address, confirm with Enter; Enter on the empty field centres on your position</li>
         <li>Street View button (below the compass) then click on the map: opens Google Street View at that spot in a new tab</li>
       </ul>
       <div class="help-sub">Loading a GPX</div>
@@ -1641,7 +1704,7 @@
           <li><b>Zoom</b>: translucent <b>+</b> / <b>−</b> buttons at the top right (with the compass below them), or wheel / pinch.</li>
           <li><b>Floating icons</b>: the place + weather bar, the + / − buttons, the compass, the tilt bar (drag it by its dotted handle at the top), the coordinates box and the scale can be moved <b>freely</b> within the map area: drag them with the mouse or a finger. They never leave the map or go under the panel; at start-up they always return to their original, aligned place. The “Put the map icons back in place” button of the quick help (at the top of this window) restores the original layout. In <b>Options</b>, “Floating icons: No” fixes them in their original place (your positions are kept for when you switch back to “Yes”).</li>
           <li><b>Cursor coordinates</b>: click the pin icon at the bottom of the map, next to the scale; it unfolds and shows the position under the cursor (last tap on touch screens). The list picks the system: <b>WGS84</b> (latitude, longitude), <b>Lambert 72</b> or <b>Lambert 2008</b> (X, Y in metres). The choice is remembered. Offline, the Lambert conversions may be unavailable and only WGS84 is shown.</li>
-          <li>Navigation is limited to the track overview enlarged ×4, to avoid loading useless tiles.</li>
+          <li>Navigation is limited to the track overview enlarged ×4, to avoid loading useless tiles; a place search widens the limit to the chosen spot.</li>
           <li><b>Panel</b>: the vertical handle on its right edge resizes it (width remembered). On narrow screens (760 px or less, except a phone in landscape) or a tablet in portrait, it moves below the map.</li>
           <li><b>Tools menu</b> (three-line button at the top of the panel): on a tablet, a phone or a narrow window, it gathers the header buttons — The-GPX-Box, options, OpenStreetMap tracks, language and help.</li>
           <li><b>Options</b> (gear button at the top of the panel): track <b>colour</b> (<b>Auto</b> adapts it to the basemap), <b>width</b>, <b>language</b> (Français / English), <b>Dark</b>, <b>Grey</b> or <b>Light</b> interface <b>theme</b>, <b>floating icons</b> (movable or fixed) and default <b>GPS guidance alerts</b> (with “Ask at start” Yes / No). These choices are remembered.</li>
@@ -1657,6 +1720,10 @@
           <li class="doc-note">This is the current weather at the location, not the weather on the day the track was recorded.</li>
         </ul>
 
+        <h3>Place search</h3>
+        <ul>
+          <li>Magnifier at the top left of the map: type a place or an address then <kbd>Enter</kbd> (or the magnifier), and pick from the list. A blue dot marks the spot; empty the field to remove it. <kbd>Enter</kbd> on the empty field centres on your position. Playback with camera follow is paused.</li>
+        </ul>
         <h3>Google Street View</h3>
         <ul>
           <li>Turn on the Street View button in the map, below the compass (movable like the other icons), then click on the map: Google Street View opens in a new tab, as close as possible to the clicked spot. <kbd>Esc</kbd> or clicking the button again cancels.</li>
@@ -1678,7 +1745,7 @@
         </ul>
 
         <h3>Privacy</h3>
-        <p>The GPX file is read locally and only uploaded if you send it to OpenStreetMap yourself. What is transmitted: tile coordinates to the basemap providers, and the latitude/longitude of the current point (or of your device, if you allow geolocation and no track is loaded) to Nominatim and Open-Meteo. Open-Meteo's free API is for non-commercial use. Street View mode sends the clicked coordinates to Google. The weather layer loads its tiles from OpenWeatherMap with your API key, kept only in this browser.</p>
+        <p>The GPX file is read locally and only uploaded if you send it to OpenStreetMap yourself. What is transmitted: tile coordinates to the basemap providers, and the latitude/longitude of the current point (or of your device, if you allow geolocation and no track is loaded) to Nominatim and Open-Meteo, plus the text of your place searches to Nominatim. Open-Meteo's free API is for non-commercial use. Street View mode sends the clicked coordinates to Google. The weather layer loads its tiles from OpenWeatherMap with your API key, kept only in this browser.</p>
 
         <h3>Troubleshooting</h3>
         <ul>
@@ -1864,6 +1931,7 @@ const I18N = {
     'title.tools': "Outils", 'tools.toMaker': "Ouvrir dans The-GPX-Box", 'tools.trackStyle': "Options", 'tools.osm': "Traces OpenStreetMap", 'tools.lang': "English", 'tools.help': "Aide et documentation",
     'title.yes': "Oui", 'title.no': "Non", 'title.trackStyle': "Style de la trace", 'ts.color': "Couleur", 'ts.accent': "Couleur de l'interface", 'ts.accentDef': "Orange", 'title.credits': "Crédits", 'ts.width': "Épaisseur", 'ts.auto': "Auto", 'ts.lang': "Langue", 'ts.theme': "Thème", 'ts.dark': "Foncé", 'ts.grey': "Gris", 'ts.light': "Clair", 'ts.float': "Icônes flottantes", 'ts.yes': "Oui", 'ts.no': "Non", 'ctx.points': "Afficher les points", 'ctx.tips': "Infobulles sur les points", 'ctx.point': "Point",
     'title.overview': "Vue générale", 'title.zoomIn': "Zoom avant", 'title.zoomOut': "Zoom arrière", 'title.lang': "Switch to English",
+    'title.search': "Rechercher un lieu", 'search.ph': "Lieu, adresse… puis Entrée", 'search.none': "Aucun lieu trouvé.", 'search.fail': "Recherche impossible : service injoignable.",
     'title.sv': "Google Street View : cliquer ensuite sur la carte", 'sv.banner': "Cliquez sur la carte pour ouvrir Google Street View (Échap : annuler)",
     'title.osm': "Traces GPS OpenStreetMap (importer / envoyer)", 'osm.title': "Traces GPS · OpenStreetMap",
     'osm.phClientId': "ID client OSM", 'osm.saveId': "Enregistrer l'ID client", 'osm.connect': "Se connecter à OpenStreetMap",
@@ -1986,6 +2054,7 @@ const I18N = {
     'title.tools': "Tools", 'tools.toMaker': "Open in The-GPX-Box", 'tools.trackStyle': "Options", 'tools.osm': "OpenStreetMap tracks", 'tools.lang': "Français", 'tools.help': "Help and documentation",
     'title.yes': "Yes", 'title.no': "No", 'title.trackStyle': "Track style", 'ts.color': "Colour", 'ts.accent': "Interface colour", 'ts.accentDef': "Orange", 'title.credits': "Credits", 'ts.width': "Width", 'ts.auto': "Auto", 'ts.lang': "Language", 'ts.theme': "Theme", 'ts.dark': "Dark", 'ts.grey': "Grey", 'ts.light': "Light", 'ts.float': "Floating icons", 'ts.yes': "Yes", 'ts.no': "No", 'ctx.points': "Show points", 'ctx.tips': "Tooltips on points", 'ctx.point': "Point",
     'title.overview': "Overview", 'title.zoomIn': "Zoom in", 'title.zoomOut': "Zoom out", 'title.lang': "Passer en français",
+    'title.search': "Search for a place", 'search.ph': "Place, address… then Enter", 'search.none': "No place found.", 'search.fail': "Search failed: service unreachable.",
     'title.sv': "Google Street View: then click on the map", 'sv.banner': "Click on the map to open Google Street View (Esc: cancel)",
     'title.osm': "OpenStreetMap GPS traces (import / upload)", 'osm.title': "GPS traces · OpenStreetMap",
     'osm.phClientId': "OSM client ID", 'osm.saveId': "Save the client ID", 'osm.connect': "Log in to OpenStreetMap",
@@ -4206,6 +4275,136 @@ async function fetchPlace(lat, lon){
   }
 }
 
+/* ============================================================
+   Recherche de lieu (comme The-GPX-Box) : Nominatim, sans clé.
+   La requête part sur Entrée ou la loupe, jamais pendant la frappe : la politique d'usage
+   de Nominatim interdit l'autocomplétion.
+   ============================================================ */
+const GEOSEARCH_URL = "https://nominatim.openstreetmap.org/search";
+(function initPlaceSearch(){
+  const box = document.getElementById('search-box');
+  const toggle = document.getElementById('search-toggle');
+  const input = document.getElementById('search-input');
+  const list = document.getElementById('search-results');
+  let seq = 0, marker = null, doneQuery = '';   // doneQuery : texte dont les résultats sont déjà affichés ou choisis
+
+  const isOpen = () => box.classList.contains('expanded');
+  /* largeur et sens du dépliage selon la place autour de l'icône (elle est déplaçable) */
+  function fit(){
+    const b = box.getBoundingClientRect(), mr = map.getContainer().getBoundingClientRect();
+    const pr = document.getElementById('panel').getBoundingClientRect();
+    const left = (!isStackedLayout() && pr.width) ? Math.max(mr.left, pr.right) : mr.left;
+    const toRight = mr.right - b.left - 10, toLeft = b.right - left - 10;
+    const flip = toRight < 300 && toLeft > toRight;
+    box.classList.toggle('to-left', flip);
+    box.style.setProperty('--search-w', Math.round(Math.min(300, flip ? toLeft : toRight)) + 'px');
+  }
+  function setOpen(on){
+    if (on) fit();
+    box.classList.toggle('expanded', on);
+    toggle.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on){ input.focus(); input.select(); } else input.blur();
+  }
+  function clearResults(){
+    seq++; doneQuery = ''; list.textContent = ''; box.classList.remove('loading');
+  }
+  function showMessage(key){
+    const d = document.createElement('div');
+    d.className = 'search-msg'; d.textContent = tx(key);
+    list.replaceChildren(d);
+  }
+  /* déplace la carte vers une emprise, sans que la lecture ou le guidage ne ramènent aussitôt la caméra sur la trace */
+  function goTo(bounds, maxZoom, ev){
+    if (state.playing && followActive()){ state.playing = false; updatePlayButtons(); }
+    if (nav.on) nav.panUntil = Date.now() + NAV_PAN_PAUSE_MS;
+    map.stop();
+    // trace chargée : la navigation est limitée à ses environs ; limite levée pour le trajet, puis élargie au lieu choisi
+    const limit = map.getMaxBounds(), track = state.track;
+    if (limit) map.setMaxBounds(null);
+    map.fitBounds(bounds, { padding: mapPadding(), maxZoom, pitch: map.getPitch(), bearing: map.getBearing(), duration: 1000 }, { originalEvent: ev });
+    if (limit) map.once('moveend', () => {
+      if (state.track !== track) return;            // autre trace chargée entre-temps : elle a posé sa propre limite
+      const v = map.getBounds();
+      const gx = (v.getEast() - v.getWest()) * 1.5, gy = (v.getNorth() - v.getSouth()) * 1.5;
+      limit.extend([[v.getWest() - gx, Math.max(-85, v.getSouth() - gy)], [v.getEast() + gx, Math.min(85, v.getNorth() + gy)]]);
+      map.setMaxBounds(limit);
+    });
+  }
+  function select(res, ev){
+    const lon = parseFloat(res.lon), lat = parseFloat(res.lat);
+    if (!isFinite(lon) || !isFinite(lat)) return;
+    if (marker) marker.remove();
+    const dot = document.createElement('div');
+    dot.className = 'search-marker';
+    marker = new maplibregl.Marker({ element: dot }).setLngLat([lon, lat]).addTo(map);
+    input.value = res.display_name;
+    clearResults();
+    doneQuery = res.display_name;
+    setOpen(false);
+    // emprise du lieu (une commune entière, une rue…), sans dépasser le zoom 16 pour une adresse
+    const bb = (res.boundingbox || []).map(Number);   // sud, nord, ouest, est
+    const ok = bb.length === 4 && bb.every(isFinite);
+    const bounds = ok ? [[bb[2], bb[0]], [bb[3], bb[1]]] : [[lon, lat], [lon, lat]];
+    goTo(bounds, 16, ev);
+  }
+  async function run(q, ev){
+    clearResults();
+    const mine = seq;
+    box.classList.add('loading');
+    try {
+      const r = await fetch(`${GEOSEARCH_URL}?format=jsonv2&limit=6&accept-language=${LANG === 'en' ? 'en,fr' : 'fr,en'}&q=${encodeURIComponent(q)}`);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const found = await r.json();
+      if (mine !== seq) return;           // texte modifié ou autre recherche entre-temps
+      doneQuery = q;
+      if (!found.length) showMessage('search.none');
+      else if (found.length === 1) select(found[0], ev);
+      else list.replaceChildren(...found.map(res => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = res.display_name;
+        b.addEventListener('click', e => select(res, e));
+        return b;
+      }));
+    } catch(err){
+      if (mine === seq) showMessage('search.fail');
+    } finally {
+      if (mine === seq) box.classList.remove('loading');
+    }
+  }
+  /* Entrée : lance la recherche ; une seconde fois, choisit le premier résultat ; champ vide : ma position */
+  function submit(ev){
+    const q = input.value.trim();
+    if (!q){
+      if (!geo.userLoc) return;
+      setOpen(false);
+      goTo([[geo.userLoc.lon, geo.userLoc.lat], [geo.userLoc.lon, geo.userLoc.lat]], 15, ev);
+      return;
+    }
+    const first = list.querySelector('button');
+    if (q === doneQuery && first) first.click();
+    else if (!box.classList.contains('loading')) run(q, ev);
+  }
+  toggle.addEventListener('click', e => {
+    const q = input.value.trim();
+    if (!isOpen()) setOpen(true);
+    else if (q && q !== doneQuery) submit(e);   // texte pas encore cherché : la loupe vaut Entrée
+    else setOpen(false);
+  });
+  input.addEventListener('keydown', e => {
+    e.stopPropagation();                         // pas de raccourci clavier de l'outil pendant la frappe
+    if (e.key === 'Escape') setOpen(false);
+    else if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); submit(e); }
+  });
+  input.addEventListener('input', () => {
+    clearResults();
+    if (!input.value.trim() && marker){ marker.remove(); marker = null; }   // champ vidé : le repère disparaît
+  });
+  list.addEventListener('pointerdown', e => e.stopPropagation());            // faire défiler la liste ne déplace pas l'icône
+  list.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+  document.addEventListener('pointerdown', e => { if (isOpen() && !box.contains(e.target)) setOpen(false); }, true);
+  window.addEventListener('resize', () => { if (isOpen()) fit(); });
+})();
+
 /* la barre n'apparaît que lorsqu'un nom de lieu ou une météo est connu */
 function updateWeatherBarVisibility(){
   el.weatherBar.hidden = !(el.weatherPlaceName.textContent || el.weatherText.textContent);
@@ -6124,6 +6323,7 @@ function syncPanelVars(){
   document.getElementById('topo-opacity').classList.add('floatable');
 
   const defs = [
+    ['search',  document.getElementById('search-box'), []],
     ['weather', document.getElementById('weather-bar'), []],
     ['zoom',    zoomBar, []],
     ['compass', compass, []],
@@ -6661,6 +6861,7 @@ function syncPanelVars(){
     [() => document.getElementById('btnInfo'), () => shown('docOverlay', 'flex')],
     [() => document.querySelector('#menu-map > .map-menu-btn'), () => has('menu-map', 'open')],
     [() => document.querySelector('#menu-legend > .map-menu-btn'), () => has('menu-legend', 'open')],
+    [() => document.getElementById('search-toggle'), () => has('search-box', 'expanded')],
     [() => document.getElementById('coord-toggle'), () => has('coord-box', 'expanded')],
     [() => document.getElementById('topo-opacity-toggle'), () => has('topo-opacity', 'expanded')]
   ];

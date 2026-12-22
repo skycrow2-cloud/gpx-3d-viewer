@@ -8,6 +8,7 @@ Visualiseur de traces GPX en 3D, dans un seul fichier HTML autonome : relief, ph
 
 - Terrain 3D (MapLibre GL, exagération du relief 1,6)
 - Fond photo aérienne Esri ou plan randonnée OpenTopoMap ; superposition chasse du SPW (Wallonie) ; bouton légende
+- Recherche de lieu ou d'adresse (Nominatim)
 - Profil altitude / vitesse (et extensions GPX : fréquence cardiaque, cadence, température)
 - Lecture animée avec suivi caméra (échelle 1:500), orientation selon le cap, vue générale
 - Guidage GPS sur le terrain : annonce des changements de direction majeurs (affichage, voix, vibration) et alerte hors trace, avec une tolérance adaptée à la précision du GPS
@@ -30,7 +31,7 @@ Settings → Pages → *Deploy from a branch* → branche `main`, dossier `/ (ro
 
 ## Confidentialité
 
-Le fichier GPX est lu localement dans le navigateur et n'est envoyé à aucun serveur, sauf envoi volontaire vers OpenStreetMap. Pour afficher le nom du lieu et la météo, la position courante est transmise à Nominatim (OpenStreetMap) et Open-Meteo.
+Le fichier GPX est lu localement dans le navigateur et n'est envoyé à aucun serveur, sauf envoi volontaire vers OpenStreetMap. Pour afficher le nom du lieu et la météo, la position courante est transmise à Nominatim (OpenStreetMap) et Open-Meteo ; le texte d'une recherche de lieu est envoyé à Nominatim.
 
 ## Sources de données
 
@@ -40,4 +41,4 @@ Bibliothèques : [MapLibre GL JS](https://maplibre.org/) 5.12, [proj4js](http://
 
 ## Auteur
 
-© A.Legat — v1.5.28
+© A.Legat — v1.5.29
